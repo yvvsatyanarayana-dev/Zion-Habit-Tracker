@@ -27,8 +27,11 @@ export interface ZionWidgetPluginInterface {
 
 export const ZionWidget = registerPlugin<ZionWidgetPluginInterface>('ZionWidget');
 
+let widgetSyncTimer: ReturnType<typeof setTimeout> | null = null;
+
 /**
  * Synchronizes Zion habits, streaks, and focus timer status to native Android Home Screen widgets.
+ * Coalesces rapid consecutive updates (e.g. fast check-in taps) into a single native bridge call.
  */
 export async function syncAndroidWidget(params: {
   habits: Habit[];
@@ -36,8 +39,19 @@ export async function syncAndroidWidget(params: {
   streak: number;
   currentDate: Date;
   activeTimer?: { habitName: string; remainingSeconds: number; isRunning: boolean } | null;
+  immediate?: boolean;
 }): Promise<boolean> {
   if (!isAndroidApp()) return false;
+
+  if (!params.immediate) {
+    if (widgetSyncTimer) clearTimeout(widgetSyncTimer);
+    return new Promise((resolve) => {
+      widgetSyncTimer = setTimeout(() => {
+        widgetSyncTimer = null;
+        void syncAndroidWidget({ ...params, immediate: true }).then(resolve);
+      }, 120);
+    });
+  }
 
   try {
     const todayStr = formatLocalDate(params.currentDate);

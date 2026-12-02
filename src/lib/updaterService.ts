@@ -1,5 +1,18 @@
+import { registerPlugin } from '@capacitor/core';
 import { APP_VERSION, GITHUB_API_LATEST_RELEASE, GITHUB_RELEASES_URL } from './constants';
 import { isAndroidApp } from './reminders';
+
+interface ZionOtaUpdaterPluginInterface {
+  getOtaVersion(): Promise<{ version: string; path: string; active: boolean }>;
+  applyOtaUpdate(options: { url: string; version: string }): Promise<{ success: boolean; version: string; path: string }>;
+  resetOta(): Promise<void>;
+  addListener(
+    eventName: 'otaProgress',
+    listenerFunc: (data: { percent: number; message: string; version: string }) => void
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+const ZionOtaUpdater = registerPlugin<ZionOtaUpdaterPluginInterface>('ZionOtaUpdater');
 
 export interface GitHubReleaseAsset {
   name: string;
@@ -25,7 +38,8 @@ export interface UpdateInfo {
   publishedAt: string;
   releaseUrl: string;
   downloadUrl?: string;
-  downloadType?: 'apk' | 'exe' | 'dmg' | 'web';
+  otaBundleUrl?: string;
+  downloadType?: 'apk' | 'exe' | 'dmg' | 'web' | 'ota';
 }
 
 /**
@@ -131,7 +145,15 @@ export async function checkGitHubUpdate(): Promise<UpdateInfo | null> {
   try {
     localStorage.setItem(LAST_CHECKED_KEY, new Date().toISOString());
 
-    const runtimeVersion = (typeof window !== 'undefined' && (await window.api?.os?.getVersion?.().catch(() => null))) || APP_VERSION;
+    let runtimeVersion = (typeof window !== 'undefined' && (await window.api?.os?.getVersion?.().catch(() => null))) || APP_VERSION;
+    if (isAndroidApp()) {
+      try {
+        const otaInfo = await ZionOtaUpdater.getOtaVersion();
+        if (otaInfo?.active && otaInfo.version && compareVersions(otaInfo.version, runtimeVersion) > 0) {
+          runtimeVersion = otaInfo.version;
+        }
+      } catch {}
+    }
 
     const res = await fetch(GITHUB_API_LATEST_RELEASE, {
       headers: {
@@ -175,10 +197,23 @@ export async function checkGitHubUpdate(): Promise<UpdateInfo | null> {
     const isWindows = typeof navigator !== 'undefined' && navigator.userAgent.includes('Windows');
 
     let downloadUrl: string | undefined = undefined;
+    let otaBundleUrl: string | undefined = undefined;
     let downloadType: UpdateInfo['downloadType'] = undefined;
 
     if (Array.isArray(data.assets) && data.assets.length > 0) {
-      if (isAndroid) {
+      const otaZip = data.assets.find((a) => {
+        const name = a.name.toLowerCase();
+        return (
+          name.endsWith('.zip') &&
+          (name.includes('ota') || name.includes('dist') || name.includes('web') || name.includes('bundle'))
+        );
+      }) || data.assets.find((a) => a.name.toLowerCase().endsWith('.zip') && !a.name.toLowerCase().includes('source'));
+
+      if (otaZip) {
+        otaBundleUrl = otaZip.browser_download_url;
+        downloadUrl = otaZip.browser_download_url;
+        downloadType = 'ota';
+      } else if (isAndroid) {
         const apk = data.assets.find((a) => a.name.toLowerCase().endsWith('.apk'));
         if (apk) {
           downloadUrl = apk.browser_download_url;
@@ -207,10 +242,43 @@ export async function checkGitHubUpdate(): Promise<UpdateInfo | null> {
       publishedAt: data.published_at || '',
       releaseUrl: data.html_url || GITHUB_RELEASES_URL,
       downloadUrl,
+      otaBundleUrl,
       downloadType,
     };
   } catch (error) {
     console.warn('Failed to check for updates from GitHub:', error);
     return null;
+  }
+}
+
+/**
+ * Applies a real-time OTA update on Android without downloading or installing an .apk.
+ * Downloads the lightweight web bundle zip, extracts to internal storage, switches
+ * Capacitor's server base path, and reloads the app immediately.
+ */
+export async function applyAndroidOtaUpdate(
+  otaBundleUrl: string,
+  version: string,
+  onProgress?: (percent: number, message: string) => void
+): Promise<boolean> {
+  if (!isAndroidApp() || !otaBundleUrl) return false;
+
+  let listenerHandle: { remove: () => Promise<void> } | null = null;
+  try {
+    if (onProgress) {
+      listenerHandle = await ZionOtaUpdater.addListener('otaProgress', (data) => {
+        onProgress(data.percent || 0, data.message || 'Updating...');
+      });
+    }
+    const res = await ZionOtaUpdater.applyOtaUpdate({ url: otaBundleUrl, version });
+    if (res?.success) {
+      window.location.reload();
+      return true;
+    }
+    return false;
+  } finally {
+    if (listenerHandle) {
+      await listenerHandle.remove().catch(() => {});
+    }
   }
 }

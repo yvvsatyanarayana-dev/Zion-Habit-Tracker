@@ -15,6 +15,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { useHabitStore } from '../../store/useHabitStore';
+import { HabitIconView } from '../../lib/habitIcons';
 import { sound } from '../../lib/audio';
 
 const STOIC_PLEDGES = [
@@ -292,7 +293,7 @@ export const HardcoreLockdownModal: React.FC = () => {
               <div className="space-y-1.5 max-h-24 overflow-y-auto font-mono text-[11px]">
                 {killedList.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between text-red-300/90">
-                    <span>⚡ KILLED: {item.process}</span>
+                    <span>KILLED: {item.process}</span>
                     <span className="text-red-400/60">{item.time}</span>
                   </div>
                 ))}
@@ -360,9 +361,9 @@ export const HardcoreLockdownModal: React.FC = () => {
                           backgroundColor: `${habit.color}25`,
                           color: habit.color,
                         }}
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-xs flex-shrink-0"
+                        className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
                       >
-                        {habit.emoji || '🎯'}
+                        <HabitIconView iconId={habit.emoji} size={13} />
                       </div>
                       <span
                         className={`text-xs font-medium truncate ${

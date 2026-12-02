@@ -56,7 +56,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="7dp"
             android:paddingBottom="2dp"
-            android:text="🔥 1d"
+            android:text="1d"
             android:textColor="#f59e0b"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -227,7 +227,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:text="All protocols complete today ✦"
+            android:text="All protocols complete today"
             android:textColor="#71717a"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -275,7 +275,7 @@
             android:layout_weight="1"
             android:background="@drawable/widget_btn_bg"
             android:gravity="center"
-            android:text="⚡ Focus"
+            android:text="Focus"
             android:textColor="#34d399"
             android:textSize="11sp"
             android:textStyle="bold" />

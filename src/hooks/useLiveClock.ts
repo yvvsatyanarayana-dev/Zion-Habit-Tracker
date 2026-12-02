@@ -42,6 +42,7 @@ export function useLiveClock() {
 
   useEffect(() => {
     const update = () => {
+      if (document.visibilityState !== 'visible') return;
       const now = new Date();
       setClockDate(now);
       tickClock(now);
@@ -49,7 +50,11 @@ export function useLiveClock() {
 
     update();
     const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', update);
+    };
   }, [tickClock]);
 
   return {

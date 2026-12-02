@@ -1,13 +1,10 @@
-import React from 'react';
+import React, { useMemo, lazy, Suspense } from 'react';
 import { Header } from '../components/ui/Header';
 import { ProgressCard } from '../components/dashboard/ProgressCard';
 import { StreakCard } from '../components/dashboard/StreakCard';
 import { DailyCompletionCard } from '../components/dashboard/DailyCompletionCard';
 import { MonthCalendarCard } from '../components/dashboard/MonthCalendarCard';
 import { TodayHabitsCard } from '../components/dashboard/TodayHabitsCard';
-import { ActivityHeatmapCard } from '../components/dashboard/ActivityHeatmapCard';
-import { WeeksCardSection } from '../components/dashboard/WeeksCardSection';
-import { TopHabitsSection } from '../components/dashboard/TopHabitsSection';
 import { CategoryFilterBar } from '../components/ui/CategoryFilterBar';
 import { DailyBriefingCard } from '../components/dashboard/DailyBriefingCard';
 import { LiveTimetableCard } from '../components/dashboard/LiveTimetableCard';
@@ -15,9 +12,19 @@ import { ProtocolsCommandDeck } from '../components/dashboard/ProtocolsCommandDe
 import { EmptyHabitsState } from '../components/habits/EmptyHabitsState';
 import { useHabitStore } from '../store/useHabitStore';
 
-export const DashboardPage: React.FC = () => {
+const ActivityHeatmapCard = lazy(() =>
+  import('../components/dashboard/ActivityHeatmapCard').then((m) => ({ default: m.ActivityHeatmapCard }))
+);
+const WeeksCardSection = lazy(() =>
+  import('../components/dashboard/WeeksCardSection').then((m) => ({ default: m.WeeksCardSection }))
+);
+const TopHabitsSection = lazy(() =>
+  import('../components/dashboard/TopHabitsSection').then((m) => ({ default: m.TopHabitsSection }))
+);
+
+export const DashboardPage: React.FC = React.memo(() => {
   const habits = useHabitStore((s) => s.habits);
-  const activeHabits = habits.filter((h) => !h?.archived);
+  const activeHabits = useMemo(() => habits.filter((h) => !h?.archived), [habits]);
 
   return (
     <div className="w-full max-w-[1500px] min-w-0 overflow-x-hidden mx-auto pb-12 space-y-4 md:space-y-5 animate-in fade-in duration-200">
@@ -56,16 +63,14 @@ export const DashboardPage: React.FC = () => {
           {/* 5. TODAY card: full-width list of habits scheduled today with Drag & Drop & Category grouping */}
           <TodayHabitsCard />
 
-          {/* 6. 365-Day GitHub-style Activity Heatmap Matrix */}
-          <ActivityHeatmapCard />
-
-          {/* 7. WEEKS section: one card per week */}
-          <WeeksCardSection />
-
-          {/* 8. TOP HABITS section: tile cards ranked by monthly completion */}
-          <TopHabitsSection />
+          {/* 6-8. Below-the-fold heavy sections (lazy-loaded on demand) */}
+          <Suspense fallback={null}>
+            <ActivityHeatmapCard />
+            <WeeksCardSection />
+            <TopHabitsSection />
+          </Suspense>
         </>
       )}
     </div>
   );
-};
+});

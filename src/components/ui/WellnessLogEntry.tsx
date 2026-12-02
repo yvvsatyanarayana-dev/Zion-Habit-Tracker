@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   Heart,
@@ -32,7 +31,10 @@ const ENERGY_ICONS = [BatteryLow, BatteryMedium, Battery, BatteryCharging, Zap];
 const MOOD_ICONS = [Frown, Meh, Smile, SmilePlus, Laugh];
 
 export const WellnessLogEntry: React.FC<WellnessLogEntryProps> = ({ isOpen, onClose, date }) => {
-  const { wellnessLogs, upsertWellnessLog, currentUser, currentDate } = useHabitStore();
+  const wellnessLogs = useHabitStore((s) => s.wellnessLogs);
+  const upsertWellnessLog = useHabitStore((s) => s.upsertWellnessLog);
+  const currentUser = useHabitStore((s) => s.currentUser);
+  const currentDate = useHabitStore((s) => s.currentDate);
   const effectiveDate = date || currentDate;
   const [energy, setEnergy] = useState(3);
   const [mood, setMood] = useState(3);
@@ -84,20 +86,12 @@ export const WellnessLogEntry: React.FC<WellnessLogEntryProps> = ({ isOpen, onCl
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-[12px]"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden flex flex-col"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-[12px] animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
           style={{
             backgroundColor: 'var(--bg-surface-elevated, #131316)',
             borderColor: 'var(--border-subtle, rgba(255,255,255,0.08))',
@@ -268,9 +262,8 @@ export const WellnessLogEntry: React.FC<WellnessLogEntryProps> = ({ isOpen, onCl
               )}
             </button>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </div>
   );
 };
 
@@ -279,7 +272,10 @@ export const QuickWellnessEntry: React.FC<{ date?: Date; compact?: boolean }> = 
   date,
   compact = false
 }) => {
-  const { wellnessLogs, upsertWellnessLog, currentUser, currentDate } = useHabitStore();
+  const wellnessLogs = useHabitStore((s) => s.wellnessLogs);
+  const upsertWellnessLog = useHabitStore((s) => s.upsertWellnessLog);
+  const currentUser = useHabitStore((s) => s.currentUser);
+  const currentDate = useHabitStore((s) => s.currentDate);
   const effectiveDate = date || currentDate;
   const [energy, setEnergy] = useState(3);
   const [mood, setMood] = useState(3);

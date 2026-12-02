@@ -44,6 +44,12 @@ export default defineConfig({
           if (id.includes('node_modules/canvas-confetti')) {
             return 'vendor-confetti';
           }
+          if (id.includes('node_modules/@capacitor')) {
+            return 'vendor-capacitor';
+          }
+          if (id.includes('node_modules/zustand')) {
+            return 'vendor-state';
+          }
         },
       },
     },

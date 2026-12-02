@@ -136,12 +136,21 @@ export interface ElectronAPI {
     options?: { silent?: boolean; urgency?: 'normal' | 'critical' | 'low'; sound?: boolean }
   ) => Promise<boolean>;
   updater: {
-    check: (manual?: boolean) => Promise<{ status: string; message?: string }>;
+    check: (manual?: boolean) => Promise<{ status: string; version?: string; message?: string; error?: string }>;
+    applyInPlace?: (targetVersion?: string) => Promise<{ status: string; version?: string; message?: string; error?: string }>;
     getStatus?: () => Promise<any>;
     quitAndInstall?: () => Promise<void>;
     onStatus?: (callback: (status: any) => void) => () => void;
     install: () => Promise<void>;
     onUpdateDownloaded: (callback: (info: { version?: string }) => void) => () => void;
+  };
+  lanSync: {
+    start: () => Promise<any>;
+    stop: () => Promise<any>;
+    getStatus: () => Promise<any>;
+    onRequest: (callback: (req: { requestId: string; action: 'export' | 'import' | 'merge'; payload?: any }) => void) => () => void;
+    sendResponse: (requestId: string, result: { ok: boolean; data?: any; error?: string }) => void;
+    onStatusUpdated: (callback: (status: any) => void) => () => void;
   };
   desktopTimer: {
     sync: (timer: unknown | null) => Promise<void>;
@@ -365,6 +374,7 @@ const api: ElectronAPI = {
   },
   updater: {
     check: (manual = true) => ipcRenderer.invoke('updater:check', manual),
+    applyInPlace: (targetVersion?: string) => ipcRenderer.invoke('updater:apply-in-place', targetVersion),
     getStatus: () => ipcRenderer.invoke('updater:get-status'),
     quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install'),
     onStatus: (callback: (status: any) => void) => {
@@ -383,6 +393,28 @@ const api: ElectronAPI = {
       });
       return () => {
         ipcRenderer.removeListener('app:update-downloaded', handler);
+      };
+    },
+  },
+  lanSync: {
+    start: () => ipcRenderer.invoke('lan-sync:start'),
+    stop: () => ipcRenderer.invoke('lan-sync:stop'),
+    getStatus: () => ipcRenderer.invoke('lan-sync:status'),
+    onRequest: (callback) => {
+      const handler = (_event: Electron.IpcRendererEvent, req: any) => callback(req);
+      ipcRenderer.on('lan-sync:request', handler);
+      return () => {
+        ipcRenderer.removeListener('lan-sync:request', handler);
+      };
+    },
+    sendResponse: (requestId, result) => {
+      ipcRenderer.send(`lan-sync:response:${requestId}`, result);
+    },
+    onStatusUpdated: (callback) => {
+      const handler = (_event: Electron.IpcRendererEvent, status: any) => callback(status);
+      ipcRenderer.on('lan-sync:status-updated', handler);
+      return () => {
+        ipcRenderer.removeListener('lan-sync:status-updated', handler);
       };
     },
   },
@@ -466,6 +498,7 @@ contextBridge.exposeInMainWorld('api', api);
 contextBridge.exposeInMainWorld('electronAPI', {
   openExternal: (url: string) => ipcRenderer.invoke('os:openExternal', url),
   checkForUpdates: (manual = true) => ipcRenderer.invoke('updater:check', manual),
+  applyInPlaceUpdate: (targetVersion?: string) => ipcRenderer.invoke('updater:apply-in-place', targetVersion),
   getUpdateStatus: () => ipcRenderer.invoke('updater:get-status'),
   quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install'),
   on: (channel: string, callback: (...args: any[]) => void) => {

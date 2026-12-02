@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Timer,
   Check,
+  Zap,
 } from 'lucide-react';
 import { useHabitStore } from '../../store/useHabitStore';
 import { formatLocalDate } from '../../lib/dateUtils';
@@ -212,8 +213,8 @@ export const AndroidWidgetStudioModal: React.FC<Props> = ({ isOpen, onClose }) =
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[9.5px] font-bold font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                      🔥 {streakStats.currentStreak}d
+                    <span className="text-[9.5px] font-bold font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 inline-flex items-center gap-1">
+                      <Flame size={10} /> {streakStats.currentStreak}d
                     </span>
                     <span className="text-[9.5px] font-bold font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                       {completionPct}%
@@ -262,8 +263,8 @@ export const AndroidWidgetStudioModal: React.FC<Props> = ({ isOpen, onClose }) =
                   <div className="flex-1 py-1 rounded-md bg-zinc-800 border border-zinc-700 text-center text-[10px] font-bold text-indigo-300">
                     + Habit
                   </div>
-                  <div className="flex-1 py-1 rounded-md bg-zinc-800 border border-zinc-700 text-center text-[10px] font-bold text-emerald-400">
-                    ⚡ Focus
+                  <div className="flex-1 py-1 rounded-md bg-zinc-800 border border-zinc-700 text-center text-[10px] font-bold text-emerald-400 inline-flex items-center justify-center gap-1">
+                    <Zap size={10} /> Focus
                   </div>
                 </div>
               </div>

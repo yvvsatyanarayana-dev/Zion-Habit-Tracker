@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Header } from '../components/ui/Header';
 import { HabitsGrid } from '../components/habits/HabitsGrid';
 import { EmptyHabitsState } from '../components/habits/EmptyHabitsState';
 import { CategoryFilterBar } from '../components/ui/CategoryFilterBar';
 import { useHabitStore } from '../store/useHabitStore';
-import { HabitChainModal } from '../components/ui/HabitChainModal';
-import { HabitReplaySlider } from '../components/ui/HabitReplaySlider';
-import { WellnessLogEntry } from '../components/ui/WellnessLogEntry';
 import { Plus, GitBranch, RotateCcw, Heart, Zap, Sparkles, Layers } from 'lucide-react';
 import { clsx } from 'clsx';
 import { formatLocalDate } from '../lib/dateUtils';
 import { sound } from '../lib/audio';
+
+const HabitChainModal = lazy(() => import('../components/ui/HabitChainModal').then((m) => ({ default: m.HabitChainModal })));
+const HabitReplaySlider = lazy(() => import('../components/ui/HabitReplaySlider').then((m) => ({ default: m.HabitReplaySlider })));
+const WellnessLogEntry = lazy(() => import('../components/ui/WellnessLogEntry').then((m) => ({ default: m.WellnessLogEntry })));
 
 export const DailyHabitsPage: React.FC = () => {
   const habits = useHabitStore((s) => s.habits);
@@ -186,14 +187,18 @@ export const DailyHabitsPage: React.FC = () => {
         </div>
       )}
 
-      {/* ── MODALS ── */}
-      <HabitChainModal isOpen={showChains} onClose={() => setShowChains(false)} />
-      <HabitReplaySlider isOpen={showReplay} onClose={() => setShowReplay(false)} />
-      <WellnessLogEntry
-        isOpen={showWellnessModal}
-        onClose={() => setShowWellnessModal(false)}
-        date={currentDate}
-      />
+      {/* ── MODALS (Mounted & loaded on-demand) ── */}
+      <Suspense fallback={null}>
+        {showChains && <HabitChainModal isOpen={showChains} onClose={() => setShowChains(false)} />}
+        {showReplay && <HabitReplaySlider isOpen={showReplay} onClose={() => setShowReplay(false)} />}
+        {showWellnessModal && (
+          <WellnessLogEntry
+            isOpen={showWellnessModal}
+            onClose={() => setShowWellnessModal(false)}
+            date={currentDate}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

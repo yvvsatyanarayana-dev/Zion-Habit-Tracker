@@ -81,7 +81,7 @@ export const ProtocolsCommandDeck: React.FC = React.memo(() => {
         name: 'The Ghost Protocol',
         category: 'AI PERFORMANCE AUDITOR',
         badge: todaysWellness
-          ? `LOGGED (${todaysWellness.energy}/5 ⚡)`
+          ? `LOGGED (${todaysWellness.energy}/5 ENERGY)`
           : 'EVENING AUDIT READY',
         description: todaysWellness
           ? `Logged Energy: ${todaysWellness.energy}/5 · Mood: ${todaysWellness.mood}/5. Ready to generate evening performance directives.`

@@ -2,6 +2,7 @@ import { ipcMain, BrowserWindow, Notification, app, shell, nativeTheme } from 'e
 import path from 'path';
 import fs from 'fs';
 import * as db from '../db';
+import { getEffectiveAppVersion } from '../updater';
 import type { HabitRow, CheckinRow, HabitDependencyRow, WellnessLogRow, SkipReasonRow, SkillProgressRow, TriggerRuleRow } from '../db/types';
 
 const safeHandle = (channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => any) => {
@@ -112,7 +113,7 @@ export function registerIpcHandlers(
   });
 
   safeHandle('os:getVersion', () => {
-    return app.getVersion();
+    return getEffectiveAppVersion();
   });
 
   // Habits

@@ -23,11 +23,23 @@ export function useLiveTimetable(selectedDayOverride?: number) {
   const [now, setNow] = useState(() => new Date());
   const notifiedBlockIdRef = useRef<string | null>(null);
 
-  // Tick clock every second for live countdown
+  // Tick clock every second only when schedules exist and document is visible
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+    if (timetableSchedules.length === 0) return;
+
+    const tick = () => {
+      if (document.visibilityState === 'visible') {
+        setNow(new Date());
+      }
+    };
+
+    const id = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [timetableSchedules.length]);
 
   // Determine current day of week (0=Sun, 1=Mon... 6=Sat)
   const currentDayOfWeek = selectedDayOverride !== undefined ? selectedDayOverride : now.getDay();

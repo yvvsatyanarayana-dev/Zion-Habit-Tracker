@@ -26,6 +26,7 @@ import {
   ProofOfWorkReceipt,
 } from '../../lib/visionSentinelEngine';
 import { generateProofCertificateDataUrl } from '../../lib/proofCertificate';
+import { HabitIconView } from '../../lib/habitIcons';
 import { sound } from '../../lib/audio';
 import confetti from 'canvas-confetti';
 
@@ -479,8 +480,8 @@ export const AiVisionSentinelModal: React.FC = () => {
               className="w-full px-4 py-3 rounded-2xl border border-white/10 bg-[#141418] hover:border-emerald-500/40 text-xs text-white flex items-center justify-between transition-all cursor-pointer shadow-sm group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-sm shrink-0">
-                  {selectedHabit?.emoji || '🎯'}
+                <span className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+                  <HabitIconView iconId={selectedHabit?.emoji} size={15} />
                 </span>
                 <div className="text-left truncate">
                   <div className="font-bold text-white text-sm truncate">
@@ -489,7 +490,7 @@ export const AiVisionSentinelModal: React.FC = () => {
                   <div className="text-[11px] text-zinc-400 flex items-center gap-2">
                     <span className="capitalize">{selectedHabit?.category || 'General'}</span>
                     <span>•</span>
-                    <span>Today Check-in: {checkins[`${selectedHabit?.id}_${todayStr}`]?.completed ? '✓ Completed' : 'Pending'}</span>
+                    <span>Today Check-in: {checkins[`${selectedHabit?.id}_${todayStr}`]?.completed ? 'Completed' : 'Pending'}</span>
                   </div>
                 </div>
               </div>
@@ -543,7 +544,9 @@ export const AiVisionSentinelModal: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 truncate">
-                            <span className="text-sm shrink-0">{habit.emoji || '🎯'}</span>
+                            <span className="text-emerald-400 shrink-0 flex items-center">
+                              <HabitIconView iconId={habit.emoji} size={14} />
+                            </span>
                             <span className="font-semibold text-xs truncate">{habit.name}</span>
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 capitalize">
                               {habit.category || 'General'}

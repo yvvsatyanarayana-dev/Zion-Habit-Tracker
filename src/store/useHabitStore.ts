@@ -27,6 +27,7 @@ import type {
 } from '../lib/types';
 import { parseTimetableMarkdown, calculateBlockDurationMinutes } from '../lib/timetableParser';
 import { syncAndroidWidget, syncPendingWidgetToggles } from '../lib/androidWidgetBridge';
+import { isAndroidApp } from '../lib/reminders';
 import {
   type UserRpgProfile,
   type SkillBranch,
@@ -907,19 +908,22 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
           ]);
         }
 
-        // Real-Time Android Home Screen Widget sync & pending check-ins
-        void syncAndroidWidget({
-          habits: get().habits,
-          checkins: get().checkins,
-          streak: computeStreakStats(get().habits, get().allCheckinsList, get().settings.streak_threshold, get().currentDate).currentStreak,
-          currentDate: get().currentDate,
-          activeTimer: get().activeHabitTimer ? {
-            habitName: get().activeHabitTimer!.habitName,
-            remainingSeconds: Math.max(0, get().activeHabitTimer!.targetSeconds - get().activeHabitTimer!.accumulatedSeconds),
-            isRunning: Boolean(get().activeHabitTimer!.startedAtMs),
-          } : null,
-        });
-        void syncPendingWidgetToggles((hId, dStr) => get().toggleCheckin(hId, dStr), get().currentDate);
+        // Real-Time Android Home Screen Widget sync & pending check-ins (Android only)
+        if (isAndroidApp()) {
+          const st = get();
+          void syncAndroidWidget({
+            habits: st.habits,
+            checkins: st.checkins,
+            streak: computeStreakStats(st.habits, st.allCheckinsList, st.settings.streak_threshold, st.currentDate).currentStreak,
+            currentDate: st.currentDate,
+            activeTimer: st.activeHabitTimer ? {
+              habitName: st.activeHabitTimer.habitName,
+              remainingSeconds: Math.max(0, st.activeHabitTimer.targetSeconds - st.activeHabitTimer.accumulatedSeconds),
+              isRunning: Boolean(st.activeHabitTimer.startedAtMs),
+            } : null,
+          });
+          void syncPendingWidgetToggles((hId, dStr) => get().toggleCheckin(hId, dStr), st.currentDate);
+        }
       } catch (err) {
         console.error('Failed to init store:', err);
         set({ isLoading: false });
@@ -1102,21 +1106,26 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
         }
       } else {
         const uid = get().currentUser?.id;
-        localStorage.setItem(uid ? `zion_checkins_${uid}` : LOCAL_STORAGE_KEY_CHECKINS, JSON.stringify(nextList));
+        queueMicrotask(() => {
+          localStorage.setItem(uid ? `zion_checkins_${uid}` : LOCAL_STORAGE_KEY_CHECKINS, JSON.stringify(nextList));
+        });
       }
 
-      // Synchronize changes to native Android home screen widget immediately
-      void syncAndroidWidget({
-        habits: get().habits,
-        checkins: nextCheckins,
-        streak: computeStreakStats(get().habits, nextList, get().settings.streak_threshold, get().currentDate).currentStreak,
-        currentDate: get().currentDate,
-        activeTimer: get().activeHabitTimer ? {
-          habitName: get().activeHabitTimer!.habitName,
-          remainingSeconds: Math.max(0, get().activeHabitTimer!.targetSeconds - get().activeHabitTimer!.accumulatedSeconds),
-          isRunning: Boolean(get().activeHabitTimer!.startedAtMs),
-        } : null,
-      });
+      // Synchronize changes to native Android home screen widget (Android only)
+      if (isAndroidApp()) {
+        const st = get();
+        void syncAndroidWidget({
+          habits: st.habits,
+          checkins: nextCheckins,
+          streak: computeStreakStats(st.habits, nextList, st.settings.streak_threshold, st.currentDate).currentStreak,
+          currentDate: st.currentDate,
+          activeTimer: st.activeHabitTimer ? {
+            habitName: st.activeHabitTimer.habitName,
+            remainingSeconds: Math.max(0, st.activeHabitTimer.targetSeconds - st.activeHabitTimer.accumulatedSeconds),
+            isRunning: Boolean(st.activeHabitTimer.startedAtMs),
+          } : null,
+        });
+      }
     },
 
     updateNumericValue: async (habitId, dateStr, deltaOrValue, isDelta = false) => {
@@ -1185,21 +1194,26 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
         }
       } else {
         const uid = get().currentUser?.id;
-        localStorage.setItem(uid ? `zion_checkins_${uid}` : LOCAL_STORAGE_KEY_CHECKINS, JSON.stringify(nextList));
+        queueMicrotask(() => {
+          localStorage.setItem(uid ? `zion_checkins_${uid}` : LOCAL_STORAGE_KEY_CHECKINS, JSON.stringify(nextList));
+        });
       }
 
-      // Synchronize changes to native Android home screen widget immediately
-      void syncAndroidWidget({
-        habits: get().habits,
-        checkins: nextCheckins,
-        streak: computeStreakStats(get().habits, nextList, get().settings.streak_threshold, get().currentDate).currentStreak,
-        currentDate: get().currentDate,
-        activeTimer: get().activeHabitTimer ? {
-          habitName: get().activeHabitTimer!.habitName,
-          remainingSeconds: Math.max(0, get().activeHabitTimer!.targetSeconds - get().activeHabitTimer!.accumulatedSeconds),
-          isRunning: Boolean(get().activeHabitTimer!.startedAtMs),
-        } : null,
-      });
+      // Synchronize changes to native Android home screen widget (Android only)
+      if (isAndroidApp()) {
+        const st = get();
+        void syncAndroidWidget({
+          habits: st.habits,
+          checkins: nextCheckins,
+          streak: computeStreakStats(st.habits, nextList, st.settings.streak_threshold, st.currentDate).currentStreak,
+          currentDate: st.currentDate,
+          activeTimer: st.activeHabitTimer ? {
+            habitName: st.activeHabitTimer.habitName,
+            remainingSeconds: Math.max(0, st.activeHabitTimer.targetSeconds - st.activeHabitTimer.accumulatedSeconds),
+            isRunning: Boolean(st.activeHabitTimer.startedAtMs),
+          } : null,
+        });
+      }
     },
 
     updateCheckinDetails: async (habitId, dateStr, details) => {
@@ -1244,21 +1258,26 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
         }
       } else {
         const uid = get().currentUser?.id;
-        localStorage.setItem(uid ? `zion_checkins_${uid}` : LOCAL_STORAGE_KEY_CHECKINS, JSON.stringify(nextList));
+        queueMicrotask(() => {
+          localStorage.setItem(uid ? `zion_checkins_${uid}` : LOCAL_STORAGE_KEY_CHECKINS, JSON.stringify(nextList));
+        });
       }
 
-      // Synchronize changes to native Android home screen widget immediately
-      void syncAndroidWidget({
-        habits: get().habits,
-        checkins: nextCheckins,
-        streak: computeStreakStats(get().habits, nextList, get().settings.streak_threshold, get().currentDate).currentStreak,
-        currentDate: get().currentDate,
-        activeTimer: get().activeHabitTimer ? {
-          habitName: get().activeHabitTimer!.habitName,
-          remainingSeconds: Math.max(0, get().activeHabitTimer!.targetSeconds - get().activeHabitTimer!.accumulatedSeconds),
-          isRunning: Boolean(get().activeHabitTimer!.startedAtMs),
-        } : null,
-      });
+      // Synchronize changes to native Android home screen widget (Android only)
+      if (isAndroidApp()) {
+        const st = get();
+        void syncAndroidWidget({
+          habits: st.habits,
+          checkins: nextCheckins,
+          streak: computeStreakStats(st.habits, nextList, st.settings.streak_threshold, st.currentDate).currentStreak,
+          currentDate: st.currentDate,
+          activeTimer: st.activeHabitTimer ? {
+            habitName: st.activeHabitTimer.habitName,
+            remainingSeconds: Math.max(0, st.activeHabitTimer.targetSeconds - st.activeHabitTimer.accumulatedSeconds),
+            isRunning: Boolean(st.activeHabitTimer.startedAtMs),
+          } : null,
+        });
+      }
     },
 
     toggleSound: async () => {
@@ -1684,12 +1703,17 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
     exportData: async () => {
       if (window.api) {
         const raw = await window.api.data.export();
-        // Attach routines and streak shields to export payload
+        // Attach routines, streak shields, timetable, RPG & proof data to export payload
         const enriched = {
           ...raw,
           routines: get().routines,
           streak_shields: get().streakShields,
           focus_sessions: get().focusSessions,
+          timetable_schedules: get().timetableSchedules,
+          timetable_executions: get().timetableExecutions,
+          rpg_profile: get().rpgProfile,
+          habit_stacks: get().habitStacks,
+          habit_proofs: get().habitProofs,
         };
         return JSON.stringify(enriched, null, 2);
       }
@@ -1707,6 +1731,11 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
         routines: get().routines,
         streak_shields: get().streakShields,
         focus_sessions: get().focusSessions,
+        timetable_schedules: get().timetableSchedules,
+        timetable_executions: get().timetableExecutions,
+        rpg_profile: get().rpgProfile,
+        habit_stacks: get().habitStacks,
+        habit_proofs: get().habitProofs,
       }, null, 2);
     },
 
@@ -1721,6 +1750,21 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
         }
         if (Array.isArray(parsed.focus_sessions)) {
           localStorage.setItem(LOCAL_STORAGE_KEY_FOCUS_SESSIONS, JSON.stringify(parsed.focus_sessions));
+        }
+        if (Array.isArray(parsed.timetable_schedules)) {
+          localStorage.setItem(LOCAL_STORAGE_KEY_TIMETABLE_SCHEDULES, JSON.stringify(parsed.timetable_schedules));
+        }
+        if (parsed.timetable_executions && typeof parsed.timetable_executions === 'object') {
+          localStorage.setItem(LOCAL_STORAGE_KEY_TIMETABLE_EXECUTIONS, JSON.stringify(parsed.timetable_executions));
+        }
+        if (parsed.rpg_profile && typeof parsed.rpg_profile === 'object') {
+          localStorage.setItem('zion_rpg_profile', JSON.stringify(parsed.rpg_profile));
+        }
+        if (Array.isArray(parsed.habit_stacks)) {
+          localStorage.setItem('zion_habit_stacks', JSON.stringify(parsed.habit_stacks));
+        }
+        if (Array.isArray(parsed.habit_proofs)) {
+          localStorage.setItem('zion_habit_proofs', JSON.stringify(parsed.habit_proofs));
         }
 
         if (window.api) {

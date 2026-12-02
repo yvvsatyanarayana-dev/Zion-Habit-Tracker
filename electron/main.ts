@@ -17,7 +17,19 @@ import fs from 'fs';
 import { initDatabase, getSettings } from './db';
 import { registerIpcHandlers } from './ipc/handlers';
 import { focusShieldManager } from './focusShield';
-import { setupAutoUpdater, checkUpdate, getLastStatus, quitAndInstall } from './updater';
+import {
+  setupAutoUpdater,
+  checkUpdate,
+  performInPlaceUpdate,
+  resolveRendererEntryPath,
+  getLastStatus,
+  quitAndInstall,
+} from './updater';
+import {
+  startLanSyncServer,
+  stopLanSyncServer,
+  getLanSyncStatus,
+} from './localSyncServer';
 
 // Windows Taskbar & App User Model ID
 app.name = 'Zion';
@@ -180,9 +192,10 @@ function createTimerWidgetWindow(): void {
   if (isDev) {
     timerWidgetWindow.loadURL('http://localhost:5173/?widget=timer');
   } else {
-    timerWidgetWindow.loadFile(path.join(__dirname, '../dist/index.html'), {
-      query: { widget: 'timer' },
-    });
+    timerWidgetWindow.loadFile(
+      resolveRendererEntryPath(path.join(__dirname, '../dist/index.html')),
+      { query: { widget: 'timer' } }
+    );
   }
 
   timerWidgetWindow.on('closed', () => {
@@ -656,7 +669,7 @@ function createWindow(): void {
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173');
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(resolveRendererEntryPath(path.join(__dirname, '../dist/index.html')));
   }
 
   mainWindow.on('closed', () => {
@@ -747,6 +760,10 @@ function initAutoUpdater(): void {
     return checkUpdate(manual, mainWindow);
   });
 
+  safeHandle('updater:apply-in-place', (_event, targetVersion?: string) => {
+    return performInPlaceUpdate(mainWindow, targetVersion);
+  });
+
   safeHandle('updater:get-status', () => {
     return getLastStatus();
   });
@@ -762,6 +779,17 @@ function initAutoUpdater(): void {
 
   safeHandle('app:installUpdate', () => {
     quitAndInstall();
+  });
+
+  // Zero-Cloud Local Wi-Fi LAN Sync (Windows <-> Android)
+  safeHandle('lan-sync:start', () => {
+    return startLanSyncServer(() => mainWindow);
+  });
+  safeHandle('lan-sync:stop', () => {
+    return stopLanSyncServer();
+  });
+  safeHandle('lan-sync:status', () => {
+    return getLanSyncStatus();
   });
 }
 
@@ -948,6 +976,7 @@ app.on('before-quit', () => {
 
 app.on('will-quit', () => {
   try {
+    stopLanSyncServer();
     globalShortcut.unregisterAll();
   } catch {}
 });

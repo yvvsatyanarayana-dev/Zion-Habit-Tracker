@@ -230,27 +230,27 @@ export function generateGhostDebrief(params: {
 }
 
 export function formatGhostDebriefMarkdown(debrief: GhostDebriefResult): string {
-  return `# 🛡️ THE GHOST PROTOCOL — Executive Debrief
+  return `# THE GHOST PROTOCOL — Executive Debrief
 **Date:** ${debrief.formattedDate}
 **Performance Tier:** ${debrief.tier} (${debrief.tierLabel})
 **Execution Rate:** ${debrief.totalCompleted}/${debrief.totalScheduled} (${debrief.completionRate}%) | **Deep Work:** ${debrief.focusMinutesToday}m
 
 ---
 
-### 🏛️ Executive Verdict & Stoic Appraisal
+### Executive Verdict & Stoic Appraisal
 > **"${debrief.executiveHeadline}"**
 
 ${debrief.stoicAnalysis}
 
-${debrief.keystoneHabit ? `### ⚡ Keystone Habit Multiplier\n- **${debrief.keystoneHabit.name}**: ${debrief.keystoneHabit.reason}` : ''}
+${debrief.keystoneHabit ? `### Keystone Habit Multiplier\n- **${debrief.keystoneHabit.name}**: ${debrief.keystoneHabit.reason}` : ''}
 
-${debrief.criticalBottleneck ? `### ⚠️ Friction Bottleneck\n- **Issue:** ${debrief.criticalBottleneck.issue}\n- **Prescription:** ${debrief.criticalBottleneck.prescription}` : ''}
+${debrief.criticalBottleneck ? `### Friction Bottleneck\n- **Issue:** ${debrief.criticalBottleneck.issue}\n- **Prescription:** ${debrief.criticalBottleneck.prescription}` : ''}
 
-${debrief.wellnessCorrelation ? `### 🧬 Biological State\n- **Energy:** ${debrief.wellnessCorrelation.energyScore}/5 | **Mood:** ${debrief.wellnessCorrelation.moodScore}/5\n- *${debrief.wellnessCorrelation.insight}*` : ''}
+${debrief.wellnessCorrelation ? `### Biological State\n- **Energy:** ${debrief.wellnessCorrelation.energyScore}/5 | **Mood:** ${debrief.wellnessCorrelation.moodScore}/5\n- *${debrief.wellnessCorrelation.insight}*` : ''}
 
 ---
 
-### 🎯 Tomorrow's Strategic Directives
+### Tomorrow's Strategic Directives
 ${debrief.tomorrowsDirectives.map((d, i) => `${i + 1}. ${d}`).join('\n')}
 
 ---

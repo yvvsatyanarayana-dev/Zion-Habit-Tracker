@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Header } from '../components/ui/Header';
 import { Card } from '../components/ui/Card';
 import { ToggleSwitch } from '../components/ui/ToggleSwitch';
@@ -40,7 +40,11 @@ import {
 } from '../lib/exportUtils';
 import { sound } from '../lib/audio';
 import { APP_VERSION, GITHUB_RELEASES_URL } from '../lib/constants';
-import { checkGitHubUpdate, openExternalUrl, UpdateInfo } from '../lib/updaterService';
+import { checkGitHubUpdate, applyAndroidOtaUpdate, openExternalUrl, UpdateInfo } from '../lib/updaterService';
+
+const LocalWifiSyncCard = lazy(() =>
+  import('../components/settings/LocalWifiSyncCard').then((m) => ({ default: m.LocalWifiSyncCard }))
+);
 import {
   isAndroidApp,
   showAndroidTestReminder,
@@ -85,11 +89,37 @@ export const SettingsPage: React.FC = () => {
   const currentTheme = settings.theme || 'dark';
   const isAndroid = isAndroidApp();
   const [readyToInstallVersion, setReadyToInstallVersion] = useState<string | null>(null);
+  const [applyingInPlace, setApplyingInPlace] = useState(false);
+  const [inPlaceProgressMsg, setInPlaceProgressMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.api?.updater?.onUpdateDownloaded) return;
     return window.api.updater.onUpdateDownloaded((info) => {
+      setApplyingInPlace(false);
+      setInPlaceProgressMsg(null);
       setReadyToInstallVersion(info?.version || 'latest');
+    });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.api?.updater?.onStatus) return;
+    return window.api.updater.onStatus((status) => {
+      if (status?.status === 'downloading') {
+        setApplyingInPlace(true);
+        setInPlaceProgressMsg(
+          status.message
+            ? `${status.message} (${status.percent || 0}%)`
+            : `Updating in-place... ${status.percent || 0}%`
+        );
+      } else if (status?.status === 'downloaded') {
+        setApplyingInPlace(false);
+        setInPlaceProgressMsg(null);
+        setReadyToInstallVersion(status.version || 'latest');
+      } else if (status?.status === 'error') {
+        setApplyingInPlace(false);
+        setInPlaceProgressMsg(null);
+        if (status.error) setUpdateError(status.error);
+      }
     });
   }, []);
 
@@ -206,7 +236,7 @@ export const SettingsPage: React.FC = () => {
       } else {
         const sent = await sendOsNotification(
           'Zion Habit Tracker',
-          '⚡ Daily Momentum Alert: Time to complete your daily protocol and protect your streaks!'
+          'Daily Momentum Alert: Time to complete your daily protocol and protect your streaks!'
         );
         setNotificationStatus(
           sent
@@ -956,6 +986,11 @@ export const SettingsPage: React.FC = () => {
         </Card>
 
         {/* SECTION: DATA MANAGEMENT & BACKUP */}
+        {/* Zero-Cloud Local Wi-Fi Sync (Windows <-> Android) */}
+        <Suspense fallback={null}>
+          <LocalWifiSyncCard />
+        </Suspense>
+
         <Card className="space-y-6 lg:col-span-2">
           <div
             style={{ borderColor: 'var(--border-subtle)' }}
@@ -1256,27 +1291,84 @@ export const SettingsPage: React.FC = () => {
                     className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer touch-manipulation"
                   >
                     <Download size={13} />
-                    <span>Restart &amp; Install v{readyToInstallVersion}</span>
+                    <span>Restart &amp; Apply v{readyToInstallVersion}</span>
                   </button>
                 )}
-                {updateResult.hasUpdate && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (updateResult.downloadUrl) openExternalUrl(updateResult.downloadUrl);
-                    }}
-                    style={{ backgroundColor: 'var(--accent-primary)', color: '#ffffff' }}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold hover:brightness-110 cursor-pointer touch-manipulation"
-                  >
-                    <Download size={13} />
-                    <span>
-                      {isAndroid && updateResult.downloadType === 'apk'
-                        ? 'Download APK'
-                        : updateResult.downloadType === 'exe'
-                        ? 'Download Setup.exe'
-                        : 'Download'}
-                    </span>
-                  </button>
+                {updateResult.hasUpdate && !readyToInstallVersion && (
+                  window.api?.updater?.applyInPlace && !isAndroid ? (
+                    <button
+                      type="button"
+                      disabled={applyingInPlace}
+                      onClick={async () => {
+                        setApplyingInPlace(true);
+                        setUpdateError(null);
+                        setInPlaceProgressMsg(`Starting in-place update to v${updateResult.latestVersion}...`);
+                        try {
+                          const res = await window.api!.updater!.applyInPlace!(updateResult.latestVersion);
+                          if (res?.status === 'downloaded') {
+                            setReadyToInstallVersion(res.version || updateResult.latestVersion);
+                          } else if (res?.status === 'error') {
+                            setUpdateError(res.error || 'In-place update failed.');
+                          }
+                        } catch (err: any) {
+                          setUpdateError(err?.message || 'In-place update failed.');
+                        } finally {
+                          setApplyingInPlace(false);
+                        }
+                      }}
+                      style={{ backgroundColor: 'var(--accent-primary)', color: '#ffffff' }}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold hover:brightness-110 cursor-pointer disabled:opacity-60 touch-manipulation"
+                    >
+                      <RefreshCw size={13} className={applyingInPlace ? 'animate-spin' : ''} />
+                      <span>
+                        {applyingInPlace
+                          ? inPlaceProgressMsg || 'Updating in-place...'
+                          : `Update App to v${updateResult.latestVersion}`}
+                      </span>
+                    </button>
+                  ) : isAndroid && updateResult.otaBundleUrl ? (
+                    <button
+                      type="button"
+                      disabled={applyingInPlace}
+                      onClick={async () => {
+                        setApplyingInPlace(true);
+                        setUpdateError(null);
+                        setInPlaceProgressMsg(`Updating to v${updateResult.latestVersion}...`);
+                        try {
+                          await applyAndroidOtaUpdate(
+                            updateResult.otaBundleUrl!,
+                            updateResult.latestVersion,
+                            (pct, msg) => setInPlaceProgressMsg(`${msg} (${pct}%)`)
+                          );
+                        } catch (err: any) {
+                          setUpdateError(err?.message || 'Android OTA update failed.');
+                        } finally {
+                          setApplyingInPlace(false);
+                        }
+                      }}
+                      style={{ backgroundColor: 'var(--accent-primary)', color: '#ffffff' }}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold hover:brightness-110 cursor-pointer disabled:opacity-60 touch-manipulation"
+                    >
+                      <RefreshCw size={13} className={applyingInPlace ? 'animate-spin' : ''} />
+                      <span>
+                        {applyingInPlace
+                          ? inPlaceProgressMsg || 'Updating in-place...'
+                          : `Update App to v${updateResult.latestVersion}`}
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (updateResult.downloadUrl) openExternalUrl(updateResult.downloadUrl);
+                      }}
+                      style={{ backgroundColor: 'var(--accent-primary)', color: '#ffffff' }}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold hover:brightness-110 cursor-pointer touch-manipulation"
+                    >
+                      <Download size={13} />
+                      <span>View Update</span>
+                    </button>
+                  )
                 )}
                 <button
                   type="button"

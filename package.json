@@ -1,6 +1,6 @@
 {
   "name": "zion",
-  "version": "1.1.4",
+  "version": "2.0.0",
   "description": "Zion - Premium Habit Tracker desktop application developed by Satyanarayana",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -10,6 +10,7 @@
     "build:renderer": "vite build",
     "build": "npm run build:electron && npm run build:renderer",
     "build:web": "vite build",
+    "bundle:ota": "npm run build:web && node scripts/pack-ota-zip.cjs",
     "android:sync": "npm run build:web && cap sync android",
     "android:open": "cap open android",
     "android:run": "npm run android:sync && cap run android",

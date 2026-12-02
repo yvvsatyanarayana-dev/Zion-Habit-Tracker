@@ -114,10 +114,29 @@ export function generateProofCertificateDataUrl(
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Shield Symbol
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '36px sans-serif';
-    ctx.fillText('🛡️', 400, 208);
+    // Vector Shield Symbol (No Emoji)
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(400, 168);
+    ctx.lineTo(424, 178);
+    ctx.lineTo(424, 198);
+    ctx.bezierCurveTo(424, 214, 400, 224, 400, 224);
+    ctx.bezierCurveTo(400, 224, 376, 214, 376, 198);
+    ctx.lineTo(376, 178);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Inner checkmark inside shield
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(391, 196);
+    ctx.lineTo(398, 203);
+    ctx.lineTo(411, 189);
+    ctx.stroke();
 
     // Integrity Score Display
     ctx.fillStyle = '#ffffff';

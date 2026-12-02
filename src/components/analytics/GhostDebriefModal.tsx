@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldAlert,
   Flame,
@@ -15,6 +14,7 @@ import {
   Download,
   X,
   Share2,
+  Heart,
 } from 'lucide-react';
 import { useHabitStore } from '../../store/useHabitStore';
 import { generateGhostDebrief, formatGhostDebriefMarkdown } from '../../lib/ghostProtocol';
@@ -91,20 +91,12 @@ export const GhostDebriefModal: React.FC = () => {
   };
 
   return createPortal(
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px]"
-        onClick={() => setIsOpen(false)}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 16 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px] animate-in fade-in duration-200"
+      onClick={() => setIsOpen(false)}
+    >
+      <div
+        className="w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200"
           style={{
             backgroundColor: 'var(--bg-surface-elevated, #131316)',
             borderColor: 'var(--border-subtle, rgba(255,255,255,0.08))',
@@ -350,11 +342,11 @@ export const GhostDebriefModal: React.FC = () => {
                       Biological & Energy Calibration
                     </div>
                     <div className="flex items-center gap-3 text-xs">
-                      <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
-                        ⚡ Energy: {debrief.wellnessCorrelation.energyScore}/5
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold inline-flex items-center gap-1.5">
+                        <Zap size={12} /> Energy: {debrief.wellnessCorrelation.energyScore}/5
                       </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-bold">
-                        ❤️ Mood: {debrief.wellnessCorrelation.moodScore}/5
+                      <span className="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-bold inline-flex items-center gap-1.5">
+                        <Heart size={12} /> Mood: {debrief.wellnessCorrelation.moodScore}/5
                       </span>
                     </div>
                     <p className="text-xs text-zinc-400 italic pt-1">
@@ -424,9 +416,8 @@ export const GhostDebriefModal: React.FC = () => {
               </button>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>,
+      </div>
+    </div>,
     document.body
   );
 };

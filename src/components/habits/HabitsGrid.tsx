@@ -24,7 +24,6 @@ import {
   Timer,
 } from 'lucide-react';
 import { HabitIconView } from '../../lib/habitIcons';
-import confetti from 'canvas-confetti';
 import type { Habit } from '../../lib/types';
 
 type GridViewMode = 'week' | 'month';
@@ -46,7 +45,7 @@ export const HabitsGrid: React.FC = () => {
   const deleteHabit = useHabitStore((s) => s.deleteHabit);
   const reorderHabits = useHabitStore((s) => s.reorderHabits);
   const openHabitModal = useHabitStore((s) => s.openHabitModal);
-  const activeHabitTimer = useHabitStore((s) => s.activeHabitTimer);
+  const activeTimerHabitId = useHabitStore((s) => s.activeHabitTimer?.habitId);
   const startHabitTimer = useHabitStore((s) => s.startHabitTimer);
   const setFocusStudioOpen = useHabitStore((s) => s.setFocusStudioOpen);
 
@@ -273,6 +272,7 @@ export const HabitsGrid: React.FC = () => {
     }
 
     try {
+      const { default: confetti } = await import('canvas-confetti');
       confetti({
         particleCount: 50,
         spread: 60,
@@ -791,7 +791,7 @@ export const HabitsGrid: React.FC = () => {
 
                             {/* Focus Timer Button */}
                             {(() => {
-                              const isTimerActive = activeHabitTimer?.habitId === habit.id;
+                              const isTimerActive = activeTimerHabitId === habit.id;
                               const goalMins = habit.daily_focus_minutes;
                               const goalLabel = goalMins
                                 ? goalMins >= 60

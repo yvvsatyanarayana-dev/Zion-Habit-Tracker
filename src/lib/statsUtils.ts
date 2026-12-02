@@ -157,6 +157,21 @@ export function computeActivityRings(
   };
 }
 
+let _streakCache: {
+  habits: Habit[];
+  allCheckins: Checkin[];
+  threshold: number;
+  todayKey: string;
+  shieldKey: string;
+  result: {
+    currentStreak: number;
+    longestStreak: number;
+    perfectDaysCount: number;
+    totalCheckinsCount: number;
+    currentWeekDays: { dateStr: string; weekdayLabel: string; isCompleted: boolean; isToday: boolean; isShielded?: boolean }[];
+  };
+} | null = null;
+
 /**
  * Compute current streak, longest streak, perfect days, and total check-ins
  */
@@ -173,6 +188,30 @@ export function computeStreakStats(
   totalCheckinsCount: number;
   currentWeekDays: { dateStr: string; weekdayLabel: string; isCompleted: boolean; isToday: boolean; isShielded?: boolean }[];
 } {
+  const todayKey = formatLocalDate(today);
+  const shieldKey = shieldDates && shieldDates.size > 0 ? Array.from(shieldDates).sort().join(',') : '';
+  if (
+    _streakCache &&
+    _streakCache.habits === habits &&
+    _streakCache.allCheckins === allCheckins &&
+    _streakCache.threshold === streakThresholdPercent &&
+    _streakCache.todayKey === todayKey &&
+    _streakCache.shieldKey === shieldKey
+  ) {
+    return _streakCache.result;
+  }
+
+  const cacheAndReturn = (result: NonNullable<typeof _streakCache>['result']) => {
+    _streakCache = {
+      habits,
+      allCheckins,
+      threshold: streakThresholdPercent,
+      todayKey,
+      shieldKey,
+      result,
+    };
+    return result;
+  };
   const activeHabits = habits.filter((h) => !h.archived);
   const totalCheckinsCount = allCheckins.filter((c) => c.completed).length;
 
@@ -193,13 +232,13 @@ export function computeStreakStats(
   };
 
   if (activeHabits.length === 0 || totalCheckinsCount === 0) {
-    return {
+    return cacheAndReturn({
       currentStreak: 0,
       longestStreak: 0,
       perfectDaysCount: 0,
       totalCheckinsCount,
       currentWeekDays: buildCurrentWeekDays(() => false),
-    };
+    });
   }
 
   // Map completed checkins by date -> Set of completed habit IDs
@@ -341,13 +380,13 @@ export function computeStreakStats(
 
   const currentWeekDays = buildCurrentWeekDays(isDateStreakDay);
 
-  return {
+  return cacheAndReturn({
     currentStreak,
     longestStreak,
     perfectDaysCount,
     totalCheckinsCount,
     currentWeekDays,
-  };
+  });
 }
 
 /**

@@ -1,6 +1,5 @@
 import React, { useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   Brain,
@@ -80,20 +79,12 @@ export const CircadianForecastModal: React.FC<CircadianForecastModalProps> = ({
   const currentHour = new Date().getHours();
 
   return createPortal(
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px] select-none"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-4xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] bg-[#131316]"
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px] select-none animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-4xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] bg-[#131316] animate-in fade-in zoom-in-95 duration-200"
           style={{
             backgroundColor: '#131316',
             borderColor: 'var(--border-subtle, rgba(255,255,255,0.08))',
@@ -431,9 +422,8 @@ export const CircadianForecastModal: React.FC<CircadianForecastModalProps> = ({
               </div>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>,
+      </div>
+    </div>,
     document.body
   );
 };

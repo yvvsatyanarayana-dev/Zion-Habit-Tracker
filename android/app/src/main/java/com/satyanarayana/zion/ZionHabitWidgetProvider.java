@@ -103,7 +103,7 @@ public class ZionHabitWidgetProvider extends AppWidgetProvider {
         // Streak & Progress Badges
         int streak = prefs.getInt("streak", 1);
         int completionPct = prefs.getInt("completion_pct", 0);
-        views.setTextViewText(R.id.widget_streak_badge, "🔥 " + streak + "d");
+        views.setTextViewText(R.id.widget_streak_badge, streak + "d");
         views.setTextViewText(R.id.widget_progress_badge, completionPct + "%");
 
         // Parse habits JSON
@@ -117,7 +117,7 @@ public class ZionHabitWidgetProvider extends AppWidgetProvider {
             int count = Math.min(arr.length(), 4);
 
             if (count == 0) {
-                views.setTextViewText(R.id.widget_empty_state, "Open Zion to track habits ✦");
+                views.setTextViewText(R.id.widget_empty_state, "Open Zion to track habits");
                 views.setViewVisibility(R.id.widget_empty_state, View.VISIBLE);
                 for (int r : rowIds) {
                     views.setViewVisibility(r, View.GONE);

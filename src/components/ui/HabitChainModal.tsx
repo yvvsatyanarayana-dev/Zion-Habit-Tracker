@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X, Trash2, GitBranch, GitBranchPlus, ArrowUpDown, AlertCircle, HelpCircle } from 'lucide-react';
 import { HabitIconView } from '../../lib/habitIcons';
 import { useHabitStore } from '../../store/useHabitStore';
@@ -13,7 +12,11 @@ interface HabitChainModalProps {
 }
 
 export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClose }) => {
-  const { habits, habitDependencies, addDependency, removeDependency, removeAllDependencies } = useHabitStore();
+  const habits = useHabitStore((s) => s.habits);
+  const habitDependencies = useHabitStore((s) => s.habitDependencies);
+  const addDependency = useHabitStore((s) => s.addDependency);
+  const removeDependency = useHabitStore((s) => s.removeDependency);
+  const removeAllDependencies = useHabitStore((s) => s.removeAllDependencies);
   const [selectedHabitId, setSelectedHabitId] = useState<string>('');
   const [dependencyType, setDependencyType] = useState<'prerequisite' | 'anti'>('prerequisite');
   const [error, setError] = useState<string>('');
@@ -56,20 +59,12 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
   if (!isOpen) return null;
 
   return createPortal(
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px]"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-4xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] bg-[#131316]"
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px] animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-4xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] bg-[#131316] animate-in fade-in zoom-in-95 duration-200"
           style={{
             backgroundColor: '#131316',
             borderColor: 'var(--border-subtle, rgba(255,255,255,0.08))',
@@ -120,13 +115,9 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
           </div>
 
           {/* Help Panel */}
-          <AnimatePresence>
-            {showHelp && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="border-b p-4 text-xs flex-shrink-0"
+          {showHelp && (
+            <div
+              className="border-b p-4 text-xs flex-shrink-0 animate-in fade-in duration-150"
                 style={{
                   backgroundColor: 'rgba(168, 85, 247, 0.08)',
                   borderColor: 'rgba(168, 85, 247, 0.2)',
@@ -149,10 +140,9 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                     <GitBranchPlus className="w-4 h-4 flex-shrink-0" />
                     <span><strong>Visual Chains:</strong> See all connected dependencies at a glance</span>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </div>
+          )}
 
           <div className="flex-1 overflow-hidden flex flex-col md:flex-row min-h-0">
             {/* Left Panel - Habit List */}
@@ -211,10 +201,8 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                   const isSelected = selectedHabitId === node.habitId;
 
                   return (
-                    <motion.div
+                    <div
                       key={node.habitId}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
                       className={clsx(
                         'p-2.5 rounded-xl text-xs transition-all cursor-pointer border',
                         isSelected ? 'shadow-md' : 'hover:bg-white/[0.04]'
@@ -248,7 +236,7 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                           </span>
                         )}
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
 
@@ -314,10 +302,8 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                         {prerequisites.map(dep => {
                           const prereqHabit = activeHabits.find(h => h.id === dep.depends_on_id);
                           return (
-                            <motion.div
+                            <div
                               key={dep.depends_on_id}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
                               className="flex items-center justify-between p-3 rounded-xl border"
                               style={{
                                 backgroundColor: 'rgba(168, 85, 247, 0.08)',
@@ -345,7 +331,7 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
-                            </motion.div>
+                            </div>
                           );
                         })}
                       </div>
@@ -523,10 +509,8 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                         {antiChains.map(dep => {
                           const antiHabit = activeHabits.find(h => h.id === dep.depends_on_id);
                           return (
-                            <motion.div
+                            <div
                               key={dep.depends_on_id}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
                               className="flex items-center justify-between p-3 rounded-xl border"
                               style={{
                                 backgroundColor: 'rgba(249, 115, 22, 0.08)',
@@ -554,7 +538,7 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
-                            </motion.div>
+                            </div>
                           );
                         })}
                       </div>
@@ -604,9 +588,7 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
 
               {/* Error Message */}
               {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <div
                   className="mx-4 my-2 p-3 rounded-xl text-xs font-medium border flex items-center gap-2"
                   style={{
                     backgroundColor: 'rgba(244, 63, 94, 0.15)',
@@ -616,13 +598,12 @@ export const HabitChainModal: React.FC<HabitChainModalProps> = ({ isOpen, onClos
                 >
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{error}</span>
-                </motion.div>
+                </div>
               )}
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>,
+      </div>
+    </div>,
     document.body
   );
 };

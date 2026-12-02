@@ -484,7 +484,7 @@ export const FocusShieldModal: React.FC = () => {
                   }`}
                 >
                   {bothActive
-                    ? '🔥 FULL FORTRESS: BOTH SHIELDS ACTIVE'
+                    ? 'FULL FORTRESS: BOTH SHIELDS ACTIVE'
                     : socialShield
                     ? '1 of 2 Active: Social Media'
                     : adultShield

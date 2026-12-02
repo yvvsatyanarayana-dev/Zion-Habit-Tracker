@@ -15,6 +15,9 @@ import {
   RotateCcw,
   CheckCircle2,
   TrendingUp,
+  Dumbbell,
+  Brain,
+  RefreshCw,
 } from 'lucide-react';
 import { sound } from '../../lib/audio';
 
@@ -29,11 +32,11 @@ interface HeatmapDay {
 }
 
 const CATEGORIES = [
-  { id: 'all', label: 'All Habits', icon: '✦', color: 'var(--accent-primary)' },
-  { id: 'health', label: 'Health', icon: '🏃', color: '#10b981' },
-  { id: 'mind', label: 'Mind', icon: '🧠', color: '#6366f1' },
-  { id: 'work', label: 'Work', icon: '⚡', color: '#f59e0b' },
-  { id: 'routine', label: 'Routine', icon: '🔄', color: '#38bdf8' },
+  { id: 'all', label: 'All Habits', Icon: Sparkles, color: 'var(--accent-primary)' },
+  { id: 'health', label: 'Health', Icon: Dumbbell, color: '#10b981' },
+  { id: 'mind', label: 'Mind', Icon: Brain, color: '#6366f1' },
+  { id: 'work', label: 'Work', Icon: Zap, color: '#f59e0b' },
+  { id: 'routine', label: 'Routine', Icon: RefreshCw, color: '#38bdf8' },
 ];
 
 export const ActivityHeatmapCard: React.FC = React.memo(() => {
@@ -311,7 +314,7 @@ export const ActivityHeatmapCard: React.FC = React.memo(() => {
                 }}
                 className="px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer hover:border-[var(--border-medium)] flex items-center gap-1.5 shrink-0"
               >
-                <span>{cat.icon}</span>
+                <cat.Icon size={13} style={{ color: isSelected ? '#ffffff' : cat.color }} />
                 <span>{cat.label}</span>
               </button>
             );

@@ -1647,3 +1647,12 @@ body {
 .habits-grid-virtual-row {
   contain: content;
 }
+
+.studio-card {
+  contain: layout style;
+}
+
+.is-android .studio-glass {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}

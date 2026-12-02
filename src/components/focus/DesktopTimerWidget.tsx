@@ -17,6 +17,7 @@ import {
   Clock,
   Plus,
   RotateCcw,
+  Zap,
 } from 'lucide-react';
 import { formatHms } from './LiveHabitTimerBar';
 import { HabitIconView } from '../../lib/habitIcons';
@@ -618,13 +619,13 @@ export const DesktopTimerWidget: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCompanionTab('habits')}
-                className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold cursor-pointer transition-all ${
+                className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold cursor-pointer transition-all inline-flex items-center gap-1 ${
                   companionTab === 'habits'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                ⚡ Habits ({doneCount}/{totalCount})
+                <Zap size={10} /> Habits ({doneCount}/{totalCount})
               </button>
               <button
                 type="button"
@@ -799,7 +800,8 @@ export const DesktopTimerWidget: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-800 bg-zinc-900 text-zinc-300 text-[10px] font-mono font-bold shrink-0">
-          <span>✦ {streakStats.currentStreak}d streak</span>
+          <Flame size={10} className="text-amber-400" />
+          <span>{streakStats.currentStreak}d streak</span>
         </div>
       </div>
 

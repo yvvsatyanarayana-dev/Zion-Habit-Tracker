@@ -22,6 +22,10 @@ import {
   ChevronDown,
   ChevronRight,
   Sparkles,
+  Dumbbell,
+  Brain,
+  RefreshCw,
+  Pin,
 } from 'lucide-react';
 import { HabitIconView } from '../../lib/habitIcons';
 import { sound } from '../../lib/audio';
@@ -42,11 +46,11 @@ const renderMoodIcon = (mood?: string, size = 12) => {
   }
 };
 
-const CATEGORY_META: Record<string, { label: string; icon: string; color: string }> = {
-  health: { label: 'Health & Fitness', icon: '🏃', color: '#10b981' },
-  mind: { label: 'Mind & Focus', icon: '🧠', color: '#6366f1' },
-  work: { label: 'Work & Productivity', icon: '⚡', color: '#f59e0b' },
-  routine: { label: 'Daily Routines', icon: '🔄', color: '#38bdf8' },
+const CATEGORY_META: Record<string, { label: string; Icon: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }>; color: string }> = {
+  health: { label: 'Health & Fitness', Icon: Dumbbell, color: '#10b981' },
+  mind: { label: 'Mind & Focus', Icon: Brain, color: '#6366f1' },
+  work: { label: 'Work & Productivity', Icon: Zap, color: '#f59e0b' },
+  routine: { label: 'Daily Routines', Icon: RefreshCw, color: '#38bdf8' },
 };
 
 export const TodayHabitsCard: React.FC = React.memo(() => {
@@ -67,7 +71,7 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
   const setTimeCapsuleModalOpen = useHabitStore((s) => s.setTimeCapsuleModalOpen);
   const setSynergyGraphModalOpen = useHabitStore((s) => s.setSynergyGraphModalOpen);
   const updateNumericValue = useHabitStore((s) => s.updateNumericValue);
-  const activeHabitTimer = useHabitStore((s) => s.activeHabitTimer);
+  const activeTimerHabitId = useHabitStore((s) => s.activeHabitTimer?.habitId);
   const startHabitTimer = useHabitStore((s) => s.startHabitTimer);
   const setFocusStudioOpen = useHabitStore((s) => s.setFocusStudioOpen);
 
@@ -336,7 +340,7 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
           <div className="flex items-center gap-2 ml-auto sm:ml-0">
             {/* Start / View Real-Time Habit Timer */}
             {(() => {
-              const isTimerActive = activeHabitTimer?.habitId === habit.id;
+              const isTimerActive = activeTimerHabitId === habit.id;
               const goalMins = habit.daily_focus_minutes;
               const goalLabel = goalMins
                 ? goalMins >= 60
@@ -523,7 +527,7 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
           {Object.entries(groupedHabits).map(([catKey, catHabits]) => {
             const meta = CATEGORY_META[catKey] || {
               label: catKey.toUpperCase(),
-              icon: '📌',
+              Icon: Pin,
               color: 'var(--accent-primary)',
             };
             const isCollapsed = Boolean(collapsedCategories[catKey]);
@@ -545,7 +549,7 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
                   className="flex items-center justify-between cursor-pointer select-none py-0.5"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-base">{meta.icon}</span>
+                    <meta.Icon size={15} className="shrink-0" style={{ color: meta.color }} />
                     <span style={{ color: 'var(--text-primary)' }} className="text-xs font-bold">
                       {meta.label}
                     </span>

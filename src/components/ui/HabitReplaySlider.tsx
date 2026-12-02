@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Calendar, X, RotateCcw, FastForward, Play, Pause, Check, Zap, Smile, Meh, Frown } from 'lucide-react';
 import { HabitIconView } from '../../lib/habitIcons';
 import { useHabitStore } from '../../store/useHabitStore';
@@ -13,7 +12,10 @@ interface HabitReplaySliderProps {
 }
 
 export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, onClose }) => {
-  const { habits, checkins, wellnessLogs, currentDate } = useHabitStore();
+  const habits = useHabitStore((s) => s.habits);
+  const checkins = useHabitStore((s) => s.checkins);
+  const wellnessLogs = useHabitStore((s) => s.wellnessLogs);
+  const currentDate = useHabitStore((s) => s.currentDate);
   const [replayDate, setReplayDate] = useState(currentDate);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playDirection, setPlayDirection] = useState<'forward' | 'backward'>('forward');
@@ -132,20 +134,12 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
   const isFuture = replayDate > currentDate;
 
   return createPortal(
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px]"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[88vh] bg-[#131316]"
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-[16px] animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[88vh] bg-[#131316] animate-in fade-in zoom-in-95 duration-200"
           style={{
             backgroundColor: '#131316',
             borderColor: 'var(--border-subtle, rgba(255,255,255,0.08))',
@@ -186,16 +180,13 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
 
                 <div className="text-center min-w-0">
                   <div className="flex items-center justify-center gap-2 flex-wrap">
-                    <motion.span
+                    <span
                       key={replayDateStr}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
                       className="text-lg sm:text-2xl font-bold tracking-tight"
                       style={{ color: 'var(--text-primary, #f4f4f6)' }}
                     >
                       {replayDate.getDate()} {getMonthName(replayDate.getMonth())} {replayDate.getFullYear()}
-                    </motion.span>
+                    </span>
                     {isToday && (
                       <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 rounded-full text-[11px] font-bold tracking-wide">
                         TODAY
@@ -285,13 +276,9 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
           </div>
 
           {/* Daily Reflection / Wellness Summary Card */}
-          <AnimatePresence mode="wait">
-            {(wellnessLog || isToday) && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="px-4 sm:px-5 py-3.5 border-b flex-shrink-0"
+          {(wellnessLog || isToday) && (
+            <div
+              className="px-4 sm:px-5 py-3.5 border-b flex-shrink-0"
                 style={{
                   backgroundColor: 'var(--bg-surface-card, #17171a)',
                   borderColor: 'var(--border-subtle, rgba(255,255,255,0.08))',
@@ -335,10 +322,9 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
                       "{wellnessLog.note}"
                     </div>
                   )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </div>
+          )}
 
           {/* Habits List */}
           <div
@@ -360,12 +346,8 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
                 const isNumeric = habit.type === 'numeric';
 
                 return (
-                  <motion.div
+                  <div
                     key={habit.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ delay: index * 0.02 }}
                     className={clsx(
                       'p-3.5 sm:p-4 rounded-2xl border transition-all',
                       isCompleted
@@ -416,11 +398,9 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
                         {/* Numeric Progress Bar */}
                         {isNumeric && checkinData && checkinData.value > 0 && (
                           <div className="mt-2 h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                            <motion.div
-                              className="h-full bg-emerald-500 rounded-full"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${Math.min(100, (checkinData.value / (habit.target_value || 1)) * 100)}%` }}
-                              transition={{ duration: 0.4 }}
+                            <div
+                              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                              style={{ width: `${Math.min(100, (checkinData.value / (habit.target_value || 1)) * 100)}%` }}
                             />
                           </div>
                         )}
@@ -457,7 +437,7 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
                         </span>
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 );
               })
             )}
@@ -532,9 +512,8 @@ export const HabitReplaySlider: React.FC<HabitReplaySliderProps> = ({ isOpen, on
               </div>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>,
+      </div>
+    </div>,
     document.body
   );
 };

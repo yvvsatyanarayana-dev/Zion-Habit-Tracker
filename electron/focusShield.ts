@@ -635,7 +635,7 @@ class FocusShieldManager {
     try {
       if (Notification.isSupported()) {
         const titleMsg = violation.killed
-          ? `🛡️ Dopamine Vault KILLED: ${violation.processName}`
+          ? `Dopamine Vault KILLED: ${violation.processName}`
           : `Focus Shield Deflected: ${violation.matchedRule.toUpperCase()}`;
         const bodyMsg = isLockdownActive
           ? `HARDCORE LOCKDOWN ACTIVE: ${violation.processName} was terminated to protect your focus!`

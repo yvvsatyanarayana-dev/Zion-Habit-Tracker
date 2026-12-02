@@ -54,7 +54,7 @@ export const TITAN_ROSTER: Omit<TitanBoss, 'currentHp' | 'phase'>[] = [
     subtitle: 'An ancient entropy titan that feasts on postponed dreams and broken streaks.',
     maxHp: 5000,
     element: 'void',
-    avatarUrl: '🌌',
+    avatarUrl: 'void',
     rewards: {
       relicName: 'Chrono-Disruption Aegis',
       relicDescription: 'Passive: Boosts focus XP gain by +25% and shields one missed habit per month.',
@@ -68,7 +68,7 @@ export const TITAN_ROSTER: Omit<TitanBoss, 'currentHp' | 'phase'>[] = [
     subtitle: 'A volcanic inferno born from exhaustion, overwork, and depleted biological recovery.',
     maxHp: 7500,
     element: 'fire',
-    avatarUrl: '🔥',
+    avatarUrl: 'fire',
     rewards: {
       relicName: 'Cinder of Resilience',
       relicDescription: 'Passive: Boosts daily streak endurance and unlocks Stoic recovery protocols.',
@@ -82,7 +82,7 @@ export const TITAN_ROSTER: Omit<TitanBoss, 'currentHp' | 'phase'>[] = [
     subtitle: 'A cybernetic chimera devouring deep focus with infinite feeds and short-form noise.',
     maxHp: 10000,
     element: 'electric',
-    avatarUrl: '⚡',
+    avatarUrl: 'electric',
     rewards: {
       relicName: 'Electromagnetic Focus Prism',
       relicDescription: 'Passive: +35% deep work focus session output and immunity to distraction drift.',
@@ -96,7 +96,7 @@ export const TITAN_ROSTER: Omit<TitanBoss, 'currentHp' | 'phase'>[] = [
     subtitle: 'The supreme architect of excuses, delay, and comfortable stagnation.',
     maxHp: 14000,
     element: 'dark',
-    avatarUrl: '👑',
+    avatarUrl: 'dark',
     rewards: {
       relicName: 'Crown of Sovereign Discipline',
       relicDescription: 'Passive: Doubled critical strike rate and permanent Apex Discipline status.',
@@ -177,8 +177,8 @@ export function executeHabitAttack(
     isCrit,
     bossCounterDamage: 0,
     message: isCrit
-      ? `💥 CRITICAL STRIKE! [${habit.name}] shattered ${state.boss.name} for ${totalDmg} DMG!`
-      : `⚔️ [${habit.name}] strike landed for ${totalDmg} DMG.`,
+      ? `CRITICAL STRIKE! [${habit.name}] shattered ${state.boss.name} for ${totalDmg} DMG!`
+      : `[${habit.name}] strike landed for ${totalDmg} DMG.`,
   };
 
   let newRelics = [...state.unlockedRelics];
@@ -193,7 +193,7 @@ export function executeHabitAttack(
       description: state.boss.rewards.relicDescription,
       unlockedAt: new Date().toISOString(),
     });
-    log.message = `👑 TITAN DEFEATED! ${state.boss.name} collapsed. You unlocked "${state.boss.rewards.relicName}"!`;
+    log.message = `TITAN DEFEATED! ${state.boss.name} collapsed. You unlocked "${state.boss.rewards.relicName}"!`;
   }
 
   const newState: TitanArenaState = {

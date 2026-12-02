@@ -21,6 +21,7 @@ import {
   TitanArenaState,
 } from '../../lib/titanBossEngine';
 import { computeHabitsMonthlyProgress } from '../../lib/statsUtils';
+import { HabitIconView } from '../../lib/habitIcons';
 import { sound } from '../../lib/audio';
 
 export const TitanBossArenaModal: React.FC = () => {
@@ -221,8 +222,16 @@ export const TitanBossArenaModal: React.FC = () => {
 
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-14 h-14 rounded-2xl bg-purple-950/60 border border-purple-500/30 flex items-center justify-center text-3xl shadow-lg shadow-purple-500/10">
-                      {boss.avatarUrl}
+                    <div className="w-14 h-14 rounded-2xl bg-purple-950/60 border border-purple-500/30 flex items-center justify-center shadow-lg shadow-purple-500/10">
+                      {boss.element === 'fire' ? (
+                        <Flame size={28} className="text-orange-400" />
+                      ) : boss.element === 'electric' ? (
+                        <Zap size={28} className="text-amber-400" />
+                      ) : boss.element === 'dark' ? (
+                        <Skull size={28} className="text-rose-400" />
+                      ) : (
+                        <Sparkles size={28} className="text-purple-400" />
+                      )}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
@@ -335,16 +344,21 @@ export const TitanBossArenaModal: React.FC = () => {
                               backgroundColor: `${habit.color}25`,
                               color: habit.color,
                             }}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-sm flex-shrink-0"
+                            className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
                           >
-                            {habit.emoji || '⚔️'}
+                            <HabitIconView iconId={habit.emoji} size={14} />
                           </div>
                           <div className="truncate">
                             <div className="text-xs font-bold text-[var(--text-primary)] truncate group-hover:text-purple-300">
                               {habit.name}
                             </div>
-                            <div className="text-[10px] font-mono text-[var(--text-muted)]">
-                              {streak > 0 ? `🔥 ${streak}d streak · ` : ''}{estDmg} DMG ({estDmg * 2} CRIT)
+                            <div className="text-[10px] font-mono text-[var(--text-muted)] flex items-center gap-1">
+                              {streak > 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-amber-400">
+                                  <Flame size={10} /> {streak}d streak ·
+                                </span>
+                              )}
+                              <span>{estDmg} DMG ({estDmg * 2} CRIT)</span>
                             </div>
                           </div>
                         </div>

@@ -1,12 +1,7 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { TitleBar } from './components/ui/TitleBar';
 import { Sidebar } from './components/ui/Sidebar';
-import { HabitModal } from './components/ui/HabitModal';
-import { CommandPalette } from './components/ui/CommandPalette';
-import { ReflectionModal } from './components/ui/ReflectionModal';
-import { WeeklyReviewModal } from './components/ui/WeeklyReviewModal';
 import { DashboardPage } from './pages/DashboardPage';
-import { DailyHabitsPage } from './pages/DailyHabitsPage';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { useHabitStore } from './store/useHabitStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -14,10 +9,10 @@ import { useMidnightRollover } from './hooks/useLiveClock';
 import { MobileHeader, MobileNavigation } from './components/ui/MobileChrome';
 import { UpdateReceiverToast } from './components/ui/UpdateReceiverToast';
 import { LiveHabitTimerBar } from './components/focus/LiveHabitTimerBar';
-import { WellnessLogEntry } from './components/ui/WellnessLogEntry';
 import { FocusShieldBanner } from './components/focus/FocusShieldBanner';
 
 // High-Performance Lazy Loaded Route Pages (Substantially reduces initial bundle & RAM)
+const DailyHabitsPage = lazy(() => import('./pages/DailyHabitsPage').then((m) => ({ default: m.DailyHabitsPage })));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 const StreaksPage = lazy(() => import('./pages/StreaksPage').then((m) => ({ default: m.StreaksPage })));
 const TimetablePage = lazy(() => import('./pages/TimetablePage').then((m) => ({ default: m.TimetablePage })));
@@ -28,6 +23,11 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ de
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 
 // On-Demand Lazy Loaded Modal Components (Loaded only when user opens them)
+const HabitModal = lazy(() => import('./components/ui/HabitModal').then((m) => ({ default: m.HabitModal })));
+const CommandPalette = lazy(() => import('./components/ui/CommandPalette').then((m) => ({ default: m.CommandPalette })));
+const ReflectionModal = lazy(() => import('./components/ui/ReflectionModal').then((m) => ({ default: m.ReflectionModal })));
+const WeeklyReviewModal = lazy(() => import('./components/ui/WeeklyReviewModal').then((m) => ({ default: m.WeeklyReviewModal })));
+const WellnessLogEntry = lazy(() => import('./components/ui/WellnessLogEntry').then((m) => ({ default: m.WellnessLogEntry })));
 const RoutineRunnerModal = lazy(() => import('./components/routines/RoutineRunnerModal').then((m) => ({ default: m.RoutineRunnerModal })));
 const RoutineManagerModal = lazy(() => import('./components/routines/RoutineManagerModal').then((m) => ({ default: m.RoutineManagerModal })));
 const FocusStudioModal = lazy(() => import('./components/focus/FocusStudioModal').then((m) => ({ default: m.FocusStudioModal })));
@@ -74,6 +74,10 @@ export const App: React.FC = () => {
   const currentDate = useHabitStore((s) => s.currentDate);
 
   // Modal open states for on-demand lazy mounting (zero DOM/listener footprint when closed)
+  const habitModalOpen = useHabitStore((s) => s.habitModalOpen);
+  const commandPaletteOpen = useHabitStore((s) => s.commandPaletteOpen);
+  const reflectionModalOpen = Boolean(useHabitStore((s) => s.reflectionModal?.isOpen));
+  const weeklyReviewOpen = useHabitStore((s) => s.weeklyReviewOpen);
   const routineRunnerActive = Boolean(useHabitStore((s) => s.activeRoutineRunner));
   const routineManagerOpen = useHabitStore((s) => s.routineManagerOpen);
   const focusStudioOpen = useHabitStore((s) => s.focusStudioOpen);
@@ -104,6 +108,66 @@ export const App: React.FC = () => {
       console.error('Failed to initialize daily reminders:', error);
     });
   }, [init]);
+
+  // Zero-Cloud Local Wi-Fi LAN Sync Request Handler (Windows Desktop Host)
+  useEffect(() => {
+    const lanSyncApi = window.api?.lanSync;
+    if (!lanSyncApi?.onRequest) return;
+    return lanSyncApi.onRequest(async ({ requestId, action, payload }) => {
+      try {
+        const store = useHabitStore.getState();
+        if (action === 'export') {
+          const raw = await store.exportData();
+          lanSyncApi.sendResponse(requestId, { ok: true, data: JSON.parse(raw) });
+        } else if (action === 'import') {
+          const ok = await store.importData(JSON.stringify(payload));
+          lanSyncApi.sendResponse(requestId, { ok, data: { imported: ok } });
+        } else if (action === 'merge') {
+          const { mergeZionSnapshots } = await import('./lib/localSyncMerge');
+          const localSnapshot = JSON.parse(await store.exportData());
+          const { merged, stats } = mergeZionSnapshots(localSnapshot, payload);
+          await store.importData(JSON.stringify(merged));
+          lanSyncApi.sendResponse(requestId, { ok: true, data: { merged, stats } });
+        }
+      } catch (err: any) {
+        lanSyncApi.sendResponse(requestId, {
+          ok: false,
+          error: err?.message || 'LAN sync failed',
+        });
+      }
+    });
+  }, []);
+
+  // Android Real-Time Automatic OTA Update (No .apk required)
+  useEffect(() => {
+    if (!isAndroidApp()) return;
+    let cancelled = false;
+    let updating = false;
+
+    const runAndroidAutoOta = async () => {
+      if (cancelled || updating) return;
+      try {
+        const { checkGitHubUpdate, applyAndroidOtaUpdate } = await import('./lib/updaterService');
+        const info = await checkGitHubUpdate();
+        if (!cancelled && info?.hasUpdate && info.otaBundleUrl) {
+          updating = true;
+          await applyAndroidOtaUpdate(info.otaBundleUrl, info.latestVersion);
+        }
+      } catch {
+        // Silent background retry on next interval
+      } finally {
+        updating = false;
+      }
+    };
+
+    const startupTimer = setTimeout(() => void runAndroidAutoOta(), 6000);
+    const periodicTimer = setInterval(() => void runAndroidAutoOta(), 30 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      clearTimeout(startupTimer);
+      clearInterval(periodicTimer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isAndroidApp()) return;
@@ -397,20 +461,22 @@ export const App: React.FC = () => {
 
       {/* Modals & Overlays (Mounted on-demand with lazy bundle loading) */}
       <ErrorBoundary fallbackTitle="Overlay Component Error">
-        <HabitModal />
-        <CommandPalette />
-        <ReflectionModal />
-        <WeeklyReviewModal />
         <LiveHabitTimerBar />
         <FocusShieldBanner />
-        <WellnessLogEntry
-          isOpen={wellnessModalOpen}
-          onClose={() => setWellnessModalOpen(false)}
-          date={currentDate}
-        />
         <UpdateReceiverToast />
 
         <Suspense fallback={null}>
+          {habitModalOpen && <HabitModal />}
+          {commandPaletteOpen && <CommandPalette />}
+          {reflectionModalOpen && <ReflectionModal />}
+          {weeklyReviewOpen && <WeeklyReviewModal />}
+          {wellnessModalOpen && (
+            <WellnessLogEntry
+              isOpen={wellnessModalOpen}
+              onClose={() => setWellnessModalOpen(false)}
+              date={currentDate}
+            />
+          )}
           {routineRunnerActive && <RoutineRunnerModal />}
           {routineManagerOpen && <RoutineManagerModal />}
           {focusStudioOpen && <FocusStudioModal />}

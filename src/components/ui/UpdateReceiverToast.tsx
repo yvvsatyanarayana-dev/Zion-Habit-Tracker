@@ -86,6 +86,16 @@ export const UpdateReceiverToast: React.FC = () => {
     }
   };
 
+  const handleApplyInPlace = () => {
+    const electronApi = (window as any).electronAPI;
+    const updaterApi = (window as any).api?.updater;
+    if (updaterApi?.applyInPlace) {
+      void updaterApi.applyInPlace(updateState.version);
+    } else if (electronApi?.applyInPlaceUpdate) {
+      void electronApi.applyInPlaceUpdate(updateState.version);
+    }
+  };
+
   const formatSpeed = (bytesPerSec?: number) => {
     if (!bytesPerSec || bytesPerSec <= 0) return '';
     if (bytesPerSec > 1024 * 1024) {
@@ -119,22 +129,43 @@ export const UpdateReceiverToast: React.FC = () => {
 
       {/* Update Available */}
       {updateState.status === 'available' && (
-        <div className="update-toast-content">
-          <div className="update-toast-icon highlight">
-            <Download size={16} />
+        <div className="update-toast-content column">
+          <div className="update-toast-header">
+            <div className="update-toast-icon highlight">
+              <Download size={16} />
+            </div>
+            <div className="update-toast-text">
+              <span className="update-toast-title">Update Available: v{updateState.version}</span>
+              <span className="update-toast-desc">
+                {updateState.message || 'Ready to update in-place without downloading an .exe.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="update-toast-close"
+              onClick={() => setIsDismissed(true)}
+              aria-label="Dismiss notification"
+            >
+              <X size={14} />
+            </button>
           </div>
-          <div className="update-toast-text">
-            <span className="update-toast-title">Update Available: v{updateState.version}</span>
-            <span className="update-toast-desc">Downloading update in background...</span>
+          <div className="update-toast-actions">
+            <button
+              type="button"
+              className="update-toast-btn primary"
+              onClick={handleApplyInPlace}
+            >
+              <ArrowUpCircle size={14} />
+              <span>Update App Now</span>
+            </button>
+            <button
+              type="button"
+              className="update-toast-btn secondary"
+              onClick={() => setIsDismissed(true)}
+            >
+              Later
+            </button>
           </div>
-          <button
-            type="button"
-            className="update-toast-close"
-            onClick={() => setIsDismissed(true)}
-            aria-label="Dismiss notification"
-          >
-            <X size={14} />
-          </button>
         </div>
       )}
 
@@ -146,8 +177,9 @@ export const UpdateReceiverToast: React.FC = () => {
               <Download size={16} />
             </div>
             <div className="update-toast-text">
-              <span className="update-toast-title">Downloading Update v{updateState.version || ''}</span>
+              <span className="update-toast-title">Updating App to v{updateState.version || ''}</span>
               <span className="update-toast-desc">
+                {updateState.message ? `${updateState.message} ` : ''}
                 {updateState.percent || 0}%
                 {updateState.bytesPerSecond ? ` • ${formatSpeed(updateState.bytesPerSecond)}` : ''}
               </span>
