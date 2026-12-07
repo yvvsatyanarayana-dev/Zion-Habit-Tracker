@@ -28,6 +28,7 @@ import type {
 import { parseTimetableMarkdown, calculateBlockDurationMinutes } from '../lib/timetableParser';
 import { syncAndroidWidget, syncPendingWidgetToggles } from '../lib/androidWidgetBridge';
 import { isAndroidApp } from '../lib/reminders';
+import { applyAccentPreset, getSavedAccentPreset } from '../lib/themePresets';
 import {
   type UserRpgProfile,
   type SkillBranch,
@@ -60,7 +61,8 @@ const applyThemeToDom = (theme: string) => {
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    meta.content = resolved === 'light' ? '#f8fafc' : '#09090b';
+    meta.content = resolved === 'light' ? '#f5f6fa' : '#09090b';
+    applyAccentPreset(getSavedAccentPreset(), resolved);
   }
 };
 
@@ -2623,15 +2625,30 @@ export const useHabitStore = create<HabitStoreState>((set, get) => {
       if (nextState) {
         sound.playCheckin();
 
-        // Award RPG XP on routine block completion
+        // Award RPG XP on routine block completion & Auto-Link linked Daily Habit
         const schedules = get().timetableSchedules;
+        let matchedBlock: TimetableBlock | undefined;
         for (const s of schedules) {
           const b = s.blocks.find((blk) => blk.id === blockId);
           if (b) {
+            matchedBlock = b;
             const duration = calculateBlockDurationMinutes(b.startTime, b.endTime);
             const xp = Math.max(25, Math.round(duration * 1.5));
             get().awardXp(xp, mapCategoryToBranch(b.category), b.title);
             break;
+          }
+        }
+
+        if (matchedBlock) {
+          const activeHabits = get().habits.filter((h) => !h.archived);
+          const linkedHabit = matchedBlock.linkedHabitId
+            ? activeHabits.find((h) => h.id === matchedBlock!.linkedHabitId)
+            : activeHabits.find(
+                (h) => h.name.trim().toLowerCase() === matchedBlock!.title.trim().toLowerCase()
+              );
+
+          if (linkedHabit && !get().checkins[`${linkedHabit.id}_${date}`]?.completed) {
+            await get().toggleCheckin(linkedHabit.id, date);
           }
         }
       } else {

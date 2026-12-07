@@ -30,6 +30,11 @@ import {
   formatTimeTo12h,
   formatTimeRange12h,
 } from '../lib/timetableParser';
+import {
+  evaluateActiveTimetableRules,
+  countMissedBlocks,
+  rescheduleMissedBlocks,
+} from '../lib/timetableRules';
 import type { TimetableBlock } from '../lib/types';
 import { TimetableIcon } from '../components/timetable/TimetableIcon';
 import { CircleCheckbox } from '../components/ui/CircleCheckbox';
@@ -60,6 +65,14 @@ export const TimetablePage: React.FC = () => {
 
   const [selectedDay, setSelectedDay] = useState<number>(currentDate.getDay());
   const [userManuallySelectedDay, setUserManuallySelectedDay] = useState(false);
+  const [sundayHalfMode, setSundayHalfMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('zion_sunday_half_mode') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [rescheduleToast, setRescheduleToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userManuallySelectedDay) {
@@ -79,6 +92,55 @@ export const TimetablePage: React.FC = () => {
 
   const todayStr = formatLocalDate(currentDate);
   const isViewingToday = selectedDay === currentDate.getDay();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const activeRuleAlerts = React.useMemo(
+    () =>
+      evaluateActiveTimetableRules({
+        schedule: activeSchedule,
+        now,
+        sundayHalfMode,
+        currentBlock: activeStatus?.block,
+      }),
+    [activeSchedule, now, sundayHalfMode, activeStatus?.block]
+  );
+
+  const missedCount = React.useMemo(
+    () => (isViewingToday ? countMissedBlocks(scheduleBlocks, executions, todayStr, nowMinutes) : 0),
+    [isViewingToday, scheduleBlocks, executions, todayStr, nowMinutes]
+  );
+
+  const handleToggleSundayHalfMode = () => {
+    const next = !sundayHalfMode;
+    setSundayHalfMode(next);
+    try {
+      localStorage.setItem('zion_sunday_half_mode', String(next));
+    } catch {}
+  };
+
+  const handleAutoRescheduleMissed = async () => {
+    if (!activeSchedule) return;
+    const { updatedBlocks, shiftedCount } = rescheduleMissedBlocks({
+      blocks: activeSchedule.blocks,
+      executions,
+      dateStr: todayStr,
+      nowMinutes,
+      sundayHalfMode,
+      isSunday: now.getDay() === 0,
+    });
+    if (shiftedCount === 0) {
+      setRescheduleToast('No remaining blocks could be shifted before sleep.');
+      setTimeout(() => setRescheduleToast(null), 3500);
+      return;
+    }
+    await saveSchedule({
+      ...activeSchedule,
+      blocks: updatedBlocks,
+      updatedAt: new Date().toISOString(),
+    });
+    setRescheduleToast(`Auto-shifted ${shiftedCount} missed/upcoming block${shiftedCount === 1 ? '' : 's'} from now.`);
+    setTimeout(() => setRescheduleToast(null), 4000);
+  };
 
   const handleExportMarkdown = () => {
     if (!activeSchedule) return;
@@ -351,6 +413,74 @@ export const TimetablePage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* ─────────────────────────────────────────────────────────────
+          SMART RULE ENFORCER & MISSED-BLOCK AUTO-RESCHEDULER BAR
+          ───────────────────────────────────────────────────────────── */}
+      {(activeRuleAlerts.length > 0 || missedCount > 0 || rescheduleToast) && (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface-elevated)',
+            borderColor: 'var(--border-subtle)',
+          }}
+          className="p-3 sm:p-3.5 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-2.5"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {activeRuleAlerts.map((alert) => {
+              const toneClass =
+                alert.tone === 'amber'
+                  ? 'bg-amber-500/12 border-amber-500/30 text-amber-500'
+                  : alert.tone === 'violet'
+                  ? 'bg-violet-500/12 border-violet-500/30 text-violet-400'
+                  : alert.tone === 'emerald'
+                  ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500'
+                  : 'bg-indigo-500/12 border-indigo-500/30 text-indigo-400';
+              return (
+                <div
+                  key={alert.id}
+                  title={alert.detail}
+                  className={`px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${toneClass}`}
+                >
+                  <ShieldCheck size={12} className="shrink-0" />
+                  <span>{alert.title}</span>
+                </div>
+              );
+            })}
+            {rescheduleToast && (
+              <span className="text-xs font-semibold text-emerald-400">{rescheduleToast}</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleSundayHalfMode}
+              style={{
+                backgroundColor: sundayHalfMode ? 'var(--accent-surface)' : 'var(--bg-surface-card)',
+                borderColor: sundayHalfMode ? 'var(--accent-border)' : 'var(--border-subtle)',
+                color: sundayHalfMode ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+              className="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+              title="Automatically halve programming & study blocks on Sundays for revision & recovery"
+            >
+              <Moon size={12} />
+              <span>Sunday Half-Blocks: {sundayHalfMode ? 'ON' : 'OFF'}</span>
+            </button>
+
+            {missedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => void handleAutoRescheduleMissed()}
+                className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-sm"
+                title="Shift missed & remaining blocks forward starting from current time"
+              >
+                <Zap size={12} />
+                <span>Auto-Shift {missedCount} Missed Block{missedCount === 1 ? '' : 's'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────
           HERO LIVE BANNER: Real-time Active Block + Up Next Preview

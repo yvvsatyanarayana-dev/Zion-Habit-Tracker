@@ -162,13 +162,49 @@ export function calculateBlockDurationMinutes(startTime: string, endTime: string
 /**
  * Intelligently classifies activity into category, color, and icon.
  */
-export function categorizeActivity(title: string, description: string = ''): {
+export function categorizeActivity(
+  title: string,
+  description: string = '',
+  explicitCategory: string = ''
+): {
   category: TimetableCategory;
   color: string;
   emoji: string;
   icon: string;
 } {
-  const text = `${title} ${description}`.toLowerCase();
+  const catLower = explicitCategory.replace(/\*\*/g, '').trim().toLowerCase();
+  const text = `${catLower} ${title} ${description}`.toLowerCase();
+
+  // Check explicit category hints first when provided
+  if (catLower) {
+    if (catLower.includes('program') || catLower === 'cs' || catLower.includes('code') || catLower.includes('dev')) {
+      return { category: 'cs', color: '#6366f1', emoji: 'code', icon: 'code' };
+    }
+    if (catLower.includes('english') || catLower.includes('lang')) {
+      return { category: 'english', color: '#10b981', emoji: 'book', icon: 'book' };
+    }
+    if (catLower.includes('sleep')) {
+      return { category: 'sleep', color: '#8b5cf6', emoji: 'moon', icon: 'moon' };
+    }
+    if (catLower.includes('break') || catLower === 'rest') {
+      return { category: 'break', color: '#06b6d4', emoji: 'coffee', icon: 'coffee' };
+    }
+    if (catLower.includes('review')) {
+      return { category: 'review', color: '#ec4899', emoji: 'target', icon: 'target' };
+    }
+    if (catLower.includes('meal') || catLower.includes('food')) {
+      return { category: 'meal', color: '#f43f5e', emoji: 'nutrition', icon: 'nutrition' };
+    }
+    if (catLower.includes('health')) {
+      return { category: 'health', color: '#f59e0b', emoji: 'dumbbell', icon: 'dumbbell' };
+    }
+    if (catLower.includes('routine')) {
+      if (text.includes('breakfast') || text.includes('lunch') || text.includes('dinner')) {
+        return { category: 'meal', color: '#f43f5e', emoji: 'nutrition', icon: 'nutrition' };
+      }
+      return { category: 'health', color: '#f59e0b', emoji: 'dumbbell', icon: 'dumbbell' };
+    }
+  }
 
   // 1. Computer Science / Programming
   if (
@@ -284,7 +320,37 @@ export function parseTimetableMarkdown(content: string): ParsedScheduleResult {
   const notes: string[] = [];
 
   let currentSchedule: TimetableSchedule | null = null;
-  let inTable = false;
+
+  interface TableColumnMap {
+    timeIdx: number;
+    lengthIdx: number;
+    categoryIdx: number;
+    titleIdx: number;
+    descIdx: number;
+  }
+  let tableCols: TableColumnMap | null = null;
+
+  const isDurationCell = (cell: string): boolean => {
+    const clean = cell.replace(/\*\*/g, '').trim();
+    return /^\d+(?:\.\d+)?\s*(?:min|mins|minute|minutes|hr|hrs|hour|hours|m|h)$/i.test(clean);
+  };
+
+  const detectHeaderColumns = (cells: string[]): TableColumnMap | null => {
+    const lowered = cells.map((c) => c.replace(/\*\*/g, '').trim().toLowerCase());
+    const hasHeaderKeyword = lowered.some((c) =>
+      /^(time|slot|activity|task|title|category|length|duration|what to do|notes|description|subject)$/.test(c)
+    );
+    if (!hasHeaderKeyword) return null;
+
+    const findIdx = (re: RegExp) => lowered.findIndex((c) => re.test(c));
+    return {
+      timeIdx: findIdx(/^(time|slot|hours|schedule|when|period)/),
+      lengthIdx: findIdx(/^(length|duration|mins|minutes|len)/),
+      categoryIdx: findIdx(/^(category|type|tag|group|area|domain)/),
+      titleIdx: findIdx(/^(activity|task|title|session|topic|habit|block|work|name|subject)/),
+      descIdx: findIdx(/^(what to do|notes|note|description|details|desc|action|focus|plan|instructions)/),
+    };
+  };
 
   const defaultScheduleId = `sched_${Date.now()}_main`;
   currentSchedule = {
@@ -335,43 +401,97 @@ export function parseTimetableMarkdown(content: string): ParsedScheduleResult {
         currentSchedule.title = headerText;
         currentSchedule.daysOfWeek = days;
       }
-      inTable = false;
+      tableCols = null;
       continue;
     }
 
-    // Markdown Table Row: | Time | Activity |
+    // Markdown Table Row: supports 2, 3, 4, 5+ columns with header-aware mapping
     if (rawLine.startsWith('|') && rawLine.endsWith('|')) {
       const cells = rawLine
         .split('|')
         .map((c) => c.trim())
-        .filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+        .filter((_c, idx, arr) => idx > 0 && idx < arr.length - 1);
 
       if (cells.length >= 2) {
-        const timeCell = cells[0];
-        const activityCell = cells[1];
-
-        // Skip markdown table delimiter row: |---|---| or header | Time | Activity |
-        if (timeCell.includes('---') || timeCell.toLowerCase() === 'time') {
-          inTable = true;
+        // Skip markdown delimiter row: |---|---|---|
+        if (cells.every((c) => /^:?-+:?$/.test(c))) {
           continue;
         }
 
-        // Try parsing time range
-        const timeRange = parseTimeRange(timeCell);
+        // Check if this row is a table header row (e.g. | Time | Length | Category | Activity | What to do |)
+        const detectedHeader = detectHeaderColumns(cells);
+        if (detectedHeader) {
+          tableCols = detectedHeader;
+          continue;
+        }
+
+        // Find the cell containing the time range
+        let timeIdx = tableCols && tableCols.timeIdx >= 0 ? tableCols.timeIdx : -1;
+        let timeRange = timeIdx >= 0 && cells[timeIdx] ? parseTimeRange(cells[timeIdx]) : null;
+        if (!timeRange) {
+          for (let ci = 0; ci < cells.length; ci++) {
+            const parsed = parseTimeRange(cells[ci]);
+            if (parsed) {
+              timeIdx = ci;
+              timeRange = parsed;
+              break;
+            }
+          }
+        }
+
         if (timeRange && currentSchedule) {
-          // Clean title and description
-          let title = activityCell.replace(/\*\*/g, '').trim();
+          const cleanCell = (idx: number) =>
+            idx >= 0 && idx < cells.length ? cells[idx].replace(/\*\*/g, '').trim() : '';
+
+          let explicitCategory = '';
+          let title = '';
           let description = '';
 
-          // If title has parentheses, separate title and description
-          // e.g. "Focus Session (coding or project work)"
-          const parenMatch = title.match(/^([^(]+)\s*\(([^)]+)\)$/);
-          if (parenMatch) {
-            title = parenMatch[1].trim();
-            description = parenMatch[2].trim();
+          if (tableCols) {
+            explicitCategory = cleanCell(tableCols.categoryIdx);
+            title = cleanCell(tableCols.titleIdx);
+            description = cleanCell(tableCols.descIdx);
           }
 
-          const { category, color, emoji, icon } = categorizeActivity(title, description);
+          // Fallback smart column inference if header wasn't present or title column wasn't explicitly mapped
+          if (!title) {
+            const remaining = cells
+              .map((c, idx) => ({ text: c.replace(/\*\*/g, '').trim(), idx }))
+              .filter(
+                (item) =>
+                  item.idx !== timeIdx &&
+                  item.idx !== (tableCols?.lengthIdx ?? -1) &&
+                  item.idx !== (tableCols?.categoryIdx ?? -1) &&
+                  item.text.length > 0 &&
+                  !isDurationCell(item.text)
+              );
+
+            if (remaining.length >= 1) {
+              title = remaining[0].text;
+            }
+            if (!description && remaining.length >= 2) {
+              description = remaining.slice(1).map((r) => r.text).join(' · ');
+            }
+          }
+
+          if (!title) {
+            title = cleanCell(1) || 'Scheduled Block';
+          }
+
+          // If title has parentheses and no separate description, extract parenthetical note
+          if (!description) {
+            const parenMatch = title.match(/^([^(]+)\s*\(([^)]+)\)$/);
+            if (parenMatch) {
+              title = parenMatch[1].trim();
+              description = parenMatch[2].trim();
+            }
+          }
+
+          const { category, color, emoji, icon } = categorizeActivity(
+            title,
+            description,
+            explicitCategory
+          );
 
           const block: TimetableBlock = {
             id: `block_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,

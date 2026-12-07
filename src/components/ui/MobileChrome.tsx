@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   BarChart3,
   CheckSquare,
@@ -9,6 +9,11 @@ import {
   Menu,
   X,
   Headphones,
+  Sun,
+  Moon,
+  Timer,
+  Smile,
+  Upload,
 } from 'lucide-react';
 import { useHabitStore } from '../../store/useHabitStore';
 import appLogo from '../../assets/icon.png';
@@ -41,6 +46,8 @@ export const MobileHeader: React.FC = () => {
   const setZenStudioOpen = useHabitStore((state) => state.setZenStudioModalOpen);
   const setMobileMenuOpen = useHabitStore((state) => state.setMobileMenuOpen);
   const mobileMenuOpen = useHabitStore((state) => state.mobileMenuOpen);
+  const theme = useHabitStore((state) => state.settings.theme || 'dark');
+  const toggleTheme = useHabitStore((state) => state.toggleTheme);
 
   const isAuthPage = Boolean(authScreen);
 
@@ -100,6 +107,20 @@ export const MobileHeader: React.FC = () => {
             <button
               type="button"
               className="mobile-header-icon-btn"
+              onClick={() => void toggleTheme()}
+              aria-label="Toggle Light/Dark Theme"
+              title="Toggle Theme"
+            >
+              {theme === 'light' ? (
+                <Moon size={16} strokeWidth={1.8} />
+              ) : (
+                <Sun size={16} strokeWidth={1.8} className="text-amber-400" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="mobile-header-icon-btn"
               onClick={() => setZenStudioOpen(true)}
               aria-label="Zen Ambient Audio"
               title="Zen Studio (Ambient Sounds)"
@@ -138,12 +159,93 @@ export const MobileNavigation: React.FC = () => {
   const setTab = useHabitStore((state) => state.setTab);
   const setMobileMenuOpen = useHabitStore((state) => state.setMobileMenuOpen);
   const mobileMenuOpen = useHabitStore((state) => state.mobileMenuOpen);
+  const openHabitModal = useHabitStore((state) => state.openHabitModal);
+  const setFocusStudioOpen = useHabitStore((state) => state.setFocusStudioOpen);
+  const setWellnessModalOpen = useHabitStore((state) => state.setWellnessModalOpen);
+  const setTimetableImportModalOpen = useHabitStore((state) => state.setTimetableImportModalOpen);
+  const [fabOpen, setFabOpen] = useState(false);
 
   const isHubActive =
     mobileMenuOpen || ['streaks', 'profile', 'settings', 'guide'].includes(activeTab);
 
+  const quickActions = [
+    {
+      label: 'Import Timetable',
+      icon: Upload,
+      onClick: () => {
+        setFabOpen(false);
+        setTimetableImportModalOpen(true);
+      },
+    },
+    {
+      label: 'Log Mood',
+      icon: Smile,
+      onClick: () => {
+        setFabOpen(false);
+        setWellnessModalOpen(true);
+      },
+    },
+    {
+      label: 'Focus Timer',
+      icon: Timer,
+      onClick: () => {
+        setFabOpen(false);
+        setFocusStudioOpen(true);
+      },
+    },
+    {
+      label: 'New Habit',
+      icon: Plus,
+      onClick: () => {
+        setFabOpen(false);
+        openHabitModal();
+      },
+    },
+  ];
+
   return (
     <>
+      {fabOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[2px] md:hidden"
+          onClick={() => setFabOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end gap-2 md:hidden">
+        {fabOpen && (
+          <div className="flex flex-col items-end gap-2 mb-1">
+            {quickActions.map((action) => {
+              const ActionIcon = action.icon;
+              return (
+                <button
+                  key={action.label}
+                  type="button"
+                  onClick={action.onClick}
+                  className="flex items-center gap-2.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-lg transition-transform active:scale-95"
+                >
+                  <span>{action.label}</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]">
+                    <ActionIcon size={14} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setFabOpen((prev) => !prev)}
+          aria-label={fabOpen ? 'Close quick actions' : 'Open quick actions'}
+          aria-expanded={fabOpen}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-xl transition-transform active:scale-95"
+        >
+          {fabOpen ? <X size={20} strokeWidth={2.2} /> : <Plus size={22} strokeWidth={2.2} />}
+        </button>
+      </div>
+
       <nav className="mobile-navigation" aria-label="Bottom Navigation">
         {mobileTabs.map(({ id, label, icon: Icon }) => {
           const isHub = id === 'hub';
@@ -155,6 +257,7 @@ export const MobileNavigation: React.FC = () => {
               type="button"
               className={`mobile-nav-item${isActive ? ' is-active' : ''}`}
               onClick={() => {
+                setFabOpen(false);
                 if (isHub) {
                   setMobileMenuOpen(!mobileMenuOpen);
                 } else {

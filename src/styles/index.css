@@ -948,8 +948,8 @@ body {
   }
 
   .mobile-main .studio-card {
-    border-radius: 18px;
-    padding: 14px;
+    border-radius: 20px;
+    padding: 15px;
   }
 
   .mobile-nav-item:focus-visible,
@@ -957,12 +957,6 @@ body {
   .mobile-header-add-btn:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
-  }
-
-  .mobile-main [class*="grid-cols-2"],
-  .mobile-main [class*="grid-cols-3"],
-  .mobile-main [class*="grid-cols-4"] {
-    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .mobile-main [class*="max-w-["] {
@@ -1652,6 +1646,24 @@ body {
 
 .update-toast-btn.secondary:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+/* =========================================================================
+   Responsive PC / Half-Screen Desktop Refinements (769px - 1120px)
+   ========================================================================= */
+@media (min-width: 769px) and (max-width: 1120px) {
+  .studio-card {
+    padding: 16px;
+  }
+
+  main header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .app-sidebar {
+    transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* =========================================================================

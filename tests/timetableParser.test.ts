@@ -116,4 +116,54 @@ describe('Timetable Parser Engine', () => {
     expect(sunday.daysOfWeek).toEqual([0]);
     expect(sunday.blocks.length).toBe(2);
   });
+
+  it('parses 5-column markdown tables with Length, Category, Activity, and What to do', () => {
+    const fiveColMd = `# Daily Timetable
+
+**English 4 hr · Programming 5 hr · Sleep 8 hr · IST**
+
+| Time | Length | Category | Activity | What to do |
+|---|---|---|---|---|
+| 6:00 – 6:30 AM | 30 min | Routine | Wake up | Water, sunlight, wash. No phone. |
+| 8:00 – 10:00 AM | 2 hr | **Programming** | **Programming 1: Learn** | Concepts, data structures, language or framework study. |
+| 10:15 – 11:15 AM | 1 hr | **English** | **Vocabulary (1 hr)** | 15 new words, flashcards, make sentences, revise old words. |
+| 12:30 – 1:30 PM | 1 hr | Health | Lunch and rest | Balanced meal, 15 min nap. |
+| 8:15 – 8:45 PM | 30 min | Review | Review and plan | Revise notes, write tomorrow's top 3 tasks. |
+| 10:00 PM – 6:00 AM | 8 hr | Sleep | **Sleep (8 hr)** | Dark, cool, quiet room. Same time every day. |
+
+## Daily Summary
+| Subject | Time |
+|---|---|
+| English total | 4 hr |
+`;
+
+    const result = parseTimetableMarkdown(fiveColMd);
+    expect(result.schedules.length).toBe(1);
+    const sched = result.schedules[0];
+    expect(sched.title).toBe('Daily Timetable');
+    expect(sched.daysOfWeek).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(sched.blocks.length).toBe(6);
+
+    expect(sched.blocks[0].title).toBe('Wake up');
+    expect(sched.blocks[0].description).toBe('Water, sunlight, wash. No phone.');
+    expect(sched.blocks[0].category).toBe('health');
+
+    expect(sched.blocks[1].title).toBe('Programming 1: Learn');
+    expect(sched.blocks[1].description).toBe('Concepts, data structures, language or framework study.');
+    expect(sched.blocks[1].category).toBe('cs');
+
+    expect(sched.blocks[2].title).toBe('Vocabulary (1 hr)');
+    expect(sched.blocks[2].category).toBe('english');
+
+    expect(sched.blocks[3].title).toBe('Lunch and rest');
+    expect(sched.blocks[3].category).toBe('health');
+
+    expect(sched.blocks[4].title).toBe('Review and plan');
+    expect(sched.blocks[4].category).toBe('review');
+
+    expect(sched.blocks[5].title).toBe('Sleep (8 hr)');
+    expect(sched.blocks[5].category).toBe('sleep');
+    expect(sched.blocks[5].startTime).toBe('22:00');
+    expect(sched.blocks[5].endTime).toBe('06:00');
+  });
 });

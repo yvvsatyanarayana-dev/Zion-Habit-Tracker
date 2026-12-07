@@ -41,6 +41,7 @@ import {
 import { sound } from '../lib/audio';
 import { APP_VERSION, GITHUB_RELEASES_URL } from '../lib/constants';
 import { checkGitHubUpdate, applyAndroidOtaUpdate, openExternalUrl, UpdateInfo } from '../lib/updaterService';
+import { ACCENT_PRESETS, getSavedAccentPreset, applyAccentPreset, type AccentPresetId } from '../lib/themePresets';
 
 const LocalWifiSyncCard = lazy(() =>
   import('../components/settings/LocalWifiSyncCard').then((m) => ({ default: m.LocalWifiSyncCard }))
@@ -91,6 +92,7 @@ export const SettingsPage: React.FC = () => {
   const [readyToInstallVersion, setReadyToInstallVersion] = useState<string | null>(null);
   const [applyingInPlace, setApplyingInPlace] = useState(false);
   const [inPlaceProgressMsg, setInPlaceProgressMsg] = useState<string | null>(null);
+  const [accentPreset, setAccentPreset] = useState<AccentPresetId>(() => getSavedAccentPreset());
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.api?.updater?.onUpdateDownloaded) return;
@@ -431,6 +433,54 @@ export const SettingsPage: React.FC = () => {
               </div>
             )}
           </button>
+        </div>
+
+        {/* Studio Accent Color Presets */}
+        <div
+          style={{ borderColor: 'var(--border-subtle)' }}
+          className="pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div>
+            <div style={{ color: 'var(--text-primary)' }} className="text-xs font-bold">
+              Studio Accent Color
+            </div>
+            <div style={{ color: 'var(--text-muted)' }} className="text-[11px]">
+              Personalize rings, active indicators, and highlights across Dark &amp; Light themes
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {ACCENT_PRESETS.map((preset) => {
+              const active = accentPreset === preset.id;
+              const swatchColor = currentTheme === 'light' ? preset.lightPrimary : preset.darkPrimary;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setAccentPreset(preset.id);
+                    applyAccentPreset(preset.id, currentTheme);
+                  }}
+                  style={{
+                    backgroundColor: active ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
+                    borderColor: active ? swatchColor : 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer hover:border-[var(--border-medium)] active:scale-95"
+                  title={`${preset.label} accent`}
+                >
+                  <span
+                    className="w-3 h-3 rounded-full shrink-0"
+                    style={{
+                      backgroundColor: swatchColor,
+                      boxShadow: active ? `0 0 8px ${swatchColor}` : undefined,
+                    }}
+                  />
+                  <span>{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </Card>
 

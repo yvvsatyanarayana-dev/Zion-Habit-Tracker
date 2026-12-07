@@ -83,6 +83,46 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
   const [draggedHabitId, setDraggedHabitId] = useState<string | null>(null);
   const [dragOverHabitId, setDragOverHabitId] = useState<string | null>(null);
 
+  // Mobile Touch Swipe-to-Complete / Swipe-to-Reflect state
+  const [swipeState, setSwipeState] = useState<{ id: string; dx: number } | null>(null);
+  const touchStartRef = useRef<{ id: string; x: number; y: number; locked: boolean } | null>(null);
+
+  const handleTouchStartRow = (habitId: string, e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    touchStartRef.current = { id: habitId, x: t.clientX, y: t.clientY, locked: false };
+  };
+
+  const handleTouchMoveRow = (habitId: string, e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    const t = e.touches[0];
+    if (!start || start.id !== habitId || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (!start.locked && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
+      touchStartRef.current = null;
+      setSwipeState(null);
+      return;
+    }
+    if (Math.abs(dx) > 12) {
+      start.locked = true;
+      const clamped = Math.max(-96, Math.min(96, dx));
+      setSwipeState({ id: habitId, dx: clamped });
+    }
+  };
+
+  const handleTouchEndRow = (habitId: string) => {
+    if (swipeState && swipeState.id === habitId) {
+      if (swipeState.dx >= 64) {
+        void toggleCheckin(habitId, todayStr);
+      } else if (swipeState.dx <= -64) {
+        openReflectionModal(habitId, todayStr);
+      }
+    }
+    touchStartRef.current = null;
+    setSwipeState(null);
+  };
+
   useEffect(() => {
     if (!todayTrigger) return;
     const el = document.getElementById('today-focus-card');
@@ -217,6 +257,7 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
 
     const isDragging = draggedHabitId === habit.id;
     const isDragTarget = dragOverHabitId === habit.id;
+    const swipeDx = swipeState?.id === habit.id ? swipeState.dx : 0;
 
     return (
       <div
@@ -227,27 +268,39 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
         onDragLeave={handleDragLeave}
         onDrop={(e) => handleDrop(e, habit.id)}
         onDragEnd={handleDragEnd}
+        onTouchStart={(e) => handleTouchStartRow(habit.id, e)}
+        onTouchMove={(e) => handleTouchMoveRow(habit.id, e)}
+        onTouchEnd={() => handleTouchEndRow(habit.id)}
         style={{
-          backgroundColor: isDragging
-            ? 'rgba(99, 102, 241, 0.12)'
-            : 'var(--bg-surface-card)',
+          backgroundColor:
+            swipeDx >= 48
+              ? 'rgba(16, 185, 129, 0.14)'
+              : swipeDx <= -48
+              ? 'var(--accent-surface)'
+              : isDragging
+              ? 'rgba(99, 102, 241, 0.12)'
+              : 'var(--bg-surface-card)',
           borderColor: isDragTarget
             ? 'var(--accent-primary)'
             : isDragging
             ? 'rgba(99, 102, 241, 0.4)'
             : 'var(--border-subtle)',
           boxShadow: isDragTarget ? '0 0 12px var(--accent-glow)' : undefined,
+          borderLeftWidth: '3px',
+          borderLeftColor: isChecked ? '#10b981' : habit.color,
           opacity: isDragging ? 0.6 : 1,
+          transform: swipeDx !== 0 ? `translateX(${swipeDx}px)` : undefined,
+          transition: swipeDx !== 0 ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease',
         }}
-        className={`p-3.5 rounded-xl border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 group transition-all hover:border-[var(--border-medium)] select-none ${
+        className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 group transition-all hover:border-[var(--border-medium)] select-none ${
           isChecked ? 'opacity-90' : ''
         }`}
       >
         {/* Left: Drag Grip Handle, Checkbox, Details */}
         <div className="flex items-center gap-2.5 min-w-0">
-          {/* Drag Handle */}
+          {/* Drag Handle (Desktop) */}
           <div
-            className="cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 -ml-1 shrink-0 opacity-40 group-hover:opacity-100"
+            className="hidden sm:block cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 -ml-1 shrink-0 opacity-40 group-hover:opacity-100"
             title="Drag to reorder habit priority"
           >
             <GripVertical size={16} />
@@ -392,11 +445,11 @@ export const TodayHabitsCard: React.FC = React.memo(() => {
             <button
               onClick={() => toggleCheckin(habit.id, todayStr)}
               style={{
-                backgroundColor: isChecked ? 'rgba(16, 185, 129, 0.12)' : 'var(--bg-surface-subtle)',
-                borderColor: isChecked ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-subtle)',
+                backgroundColor: isChecked ? 'rgba(16, 185, 129, 0.14)' : 'var(--bg-surface-subtle)',
+                borderColor: isChecked ? 'rgba(16, 185, 129, 0.40)' : 'var(--border-subtle)',
                 color: isChecked ? '#10b981' : 'var(--text-primary)',
               }}
-              className="h-8 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 hover:border-[var(--border-medium)] transition-all cursor-pointer active:scale-95 touch-manipulation"
+              className="h-8 px-3.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:border-[var(--border-medium)] transition-all cursor-pointer active:scale-95 touch-manipulation"
               title={isChecked ? 'Mark as incomplete' : 'Mark complete for today'}
             >
               <Check size={12} strokeWidth={isChecked ? 3 : 2} />
