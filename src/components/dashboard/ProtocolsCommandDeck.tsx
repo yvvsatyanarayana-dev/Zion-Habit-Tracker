@@ -280,30 +280,47 @@ export const ProtocolsCommandDeck: React.FC = React.memo(() => {
                     <IconComponent size={18} />
                   </div>
 
-                  <kbd className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-zinc-400 group-hover:text-zinc-200 group-hover:border-white/20 transition-colors">
+                  <kbd
+                    style={{
+                      backgroundColor: 'var(--bg-surface-subtle)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-muted)',
+                    }}
+                    className="text-[10px] font-mono px-2 py-0.5 rounded-md border transition-colors"
+                  >
                     {protocol.shortcut}
                   </kbd>
                 </div>
 
                 {/* Category Tag */}
-                <div className="text-[10px] font-mono font-bold tracking-wider uppercase text-zinc-500 mb-1">
+                <div className="text-[10px] font-mono font-bold tracking-wider uppercase text-[var(--text-muted)] mb-1">
                   {protocol.category}
                 </div>
 
                 {/* Card Title */}
-                <h3 className="text-[14px] font-bold text-white group-hover:text-white transition-colors mb-1.5 tracking-tight flex items-center gap-1.5">
+                <h3 className="text-[14px] font-bold text-[var(--text-primary)] transition-colors mb-1.5 tracking-tight flex items-center gap-1.5">
                   <span>{protocol.name}</span>
                 </h3>
 
                 {/* Card Description - Real-time User Data */}
-                <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2">
                   {protocol.description}
                 </p>
               </div>
 
               {/* Bottom Row: Dynamic Live Badge & Launch Action */}
-              <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold">
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/5 text-zinc-300">
+              <div
+                style={{ borderColor: 'var(--border-subtle)' }}
+                className="mt-4 pt-3 border-t flex items-center justify-between text-xs font-semibold"
+              >
+                <span
+                  style={{
+                    backgroundColor: 'var(--bg-surface-subtle)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-secondary)',
+                  }}
+                  className="text-[10px] font-mono px-2 py-0.5 rounded border"
+                >
                   {protocol.badge}
                 </span>
 

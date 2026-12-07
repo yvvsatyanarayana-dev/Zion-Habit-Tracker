@@ -9,6 +9,7 @@ import { CategoryFilterBar } from '../components/ui/CategoryFilterBar';
 import { DailyBriefingCard } from '../components/dashboard/DailyBriefingCard';
 import { LiveTimetableCard } from '../components/dashboard/LiveTimetableCard';
 import { ProtocolsCommandDeck } from '../components/dashboard/ProtocolsCommandDeck';
+import { MobileHeroPulse } from '../components/dashboard/MobileHeroPulse';
 import { EmptyHabitsState } from '../components/habits/EmptyHabitsState';
 import { useHabitStore } from '../store/useHabitStore';
 
@@ -27,26 +28,41 @@ export const DashboardPage: React.FC = React.memo(() => {
   const activeHabits = useMemo(() => habits.filter((h) => !h?.archived), [habits]);
 
   return (
-    <div className="w-full max-w-[1500px] min-w-0 overflow-x-hidden mx-auto pb-12 space-y-4 md:space-y-5 animate-in fade-in duration-200">
-      <Header title="Dashboard" />
+    <div className="w-full max-w-[1500px] min-w-0 overflow-x-hidden mx-auto pb-12 flex flex-col gap-4 md:gap-5 animate-in fade-in duration-200">
+      <div className="hidden md:block">
+        <Header title="Dashboard" />
+      </div>
 
-      {activeHabits.length > 0 && <CategoryFilterBar />}
+      {/* Flagship Mobile Hero Command Summary */}
+      <MobileHeroPulse />
+
+      {activeHabits.length > 0 && (
+        <div className="order-1 md:order-none">
+          <CategoryFilterBar />
+        </div>
+      )}
 
       {activeHabits.length === 0 ? (
         <EmptyHabitsState />
       ) : (
         <>
           {/* Real-time Timetable Active Schedule HUD */}
-          <LiveTimetableCard />
+          <div className="order-1 md:order-none">
+            <LiveTimetableCard />
+          </div>
 
           {/* Smart Daily Briefing & Quick Studio Actions */}
-          <DailyBriefingCard />
+          <div className="order-4 md:order-none">
+            <DailyBriefingCard />
+          </div>
 
           {/* Executive Protocols In-Page Bento Command Deck */}
-          <ProtocolsCommandDeck />
+          <div className="order-5 md:order-none">
+            <ProtocolsCommandDeck />
+          </div>
 
           {/* 2-Column Grid (collapses below 1000px) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
+          <div className="order-3 md:order-none grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
             {/* 1. PROGRESS card (left, wide) */}
             <ProgressCard />
 
@@ -60,15 +76,19 @@ export const DashboardPage: React.FC = React.memo(() => {
             <MonthCalendarCard />
           </div>
 
-          {/* 5. TODAY card: full-width list of habits scheduled today with Drag & Drop & Category grouping */}
-          <TodayHabitsCard />
+          {/* 5. TODAY card: prioritized right under Hero Pulse on mobile */}
+          <div className="order-2 md:order-none">
+            <TodayHabitsCard />
+          </div>
 
           {/* 6-8. Below-the-fold heavy sections (lazy-loaded on demand) */}
-          <Suspense fallback={null}>
-            <ActivityHeatmapCard />
-            <WeeksCardSection />
-            <TopHabitsSection />
-          </Suspense>
+          <div className="order-6 md:order-none space-y-4 md:space-y-5">
+            <Suspense fallback={null}>
+              <ActivityHeatmapCard />
+              <WeeksCardSection />
+              <TopHabitsSection />
+            </Suspense>
+          </div>
         </>
       )}
     </div>

@@ -81,42 +81,42 @@ body.is-resizing * {
 }
 
 [data-theme='light'] {
-  /* Crisp Studio Light Theme (High Contrast Studio Minimalist Aesthetic) */
-  --bg-canvas: #f1f5f9;          /* Cool crisp canvas background */
-  --bg-surface: #ffffff;         /* Topbar, sidebar surfaces */
-  --bg-surface-elevated: #ffffff;/* Cards are crisp pure white on light canvas */
-  --bg-surface-card: #f8fafc;    /* Inset/inner cards */
-  --bg-surface-subtle: #e2e8f0;  /* Tactile buttons, chips, inputs */
-  --bg-surface-hover: rgba(0, 0, 0, 0.04);
-  --bg-surface-active: rgba(0, 0, 0, 0.07);
+  /* Crisp Studio Light Theme (Linear / Things 3 Inspired High-Contrast Aesthetic) */
+  --bg-canvas: #f5f6fa;          /* Refined studio alabaster canvas */
+  --bg-surface: #ffffff;         /* Topbar, sidebar, nav dock */
+  --bg-surface-elevated: #ffffff;/* Elevated cards, modals, drawers */
+  --bg-surface-card: #f8f9fc;    /* Inset / inner sub-cards */
+  --bg-surface-subtle: #eef1f6;  /* Tactile buttons, chips, inputs */
+  --bg-surface-hover: rgba(15, 23, 42, 0.04);
+  --bg-surface-active: rgba(15, 23, 42, 0.08);
 
-  --border-subtle: #e2e8f0;      /* Crisp card hairline border */
-  --border-medium: #cbd5e1;      /* Clearly visible element border */
-  --border-strong: #94a3b8;      /* Strong focus borders */
+  --border-subtle: rgba(15, 23, 42, 0.08);   /* Crisp hairline card border */
+  --border-medium: rgba(15, 23, 42, 0.14);   /* Interactive element border */
+  --border-strong: rgba(15, 23, 42, 0.24);   /* Focus ring border */
 
-  --text-primary: #0f172a;        /* Ink slate (95% black, maximum legibility) */
-  --text-secondary: #334155;      /* High-contrast secondary text (slate-700) */
-  --text-muted: #64748b;          /* Legible muted text (slate-500, passes WCAG AA) */
-  --text-dim: #94a3b8;            /* Hints / future dates (slate-400) */
+  --text-primary: #0f172a;        /* Deep ink slate */
+  --text-secondary: #334155;      /* High-contrast secondary text */
+  --text-muted: #64748b;          /* Legible muted text */
+  --text-dim: #94a3b8;            /* Hints / future dates */
 
   --accent-primary: #4f46e5;
   --accent-hover: #4338ca;
-  --accent-glow: rgba(79, 70, 229, 0.16);
-  --accent-surface: rgba(79, 70, 229, 0.08);
-  --accent-border: rgba(79, 70, 229, 0.22);
-  --accent-text: #4f46e5;
+  --accent-glow: rgba(79, 70, 229, 0.18);
+  --accent-surface: rgba(79, 70, 229, 0.10);
+  --accent-border: rgba(79, 70, 229, 0.24);
+  --accent-text: #4338ca;
 
-  /* Primary Action Buttons (Solid Black in White Theme) */
-  --btn-primary-bg: #09090b;
+  /* Primary Action Buttons (Solid Ink in Light Theme) */
+  --btn-primary-bg: #0f172a;
   --btn-primary-text: #ffffff;
-  --btn-primary-hover: #18181b;
-  --btn-primary-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --btn-primary-hover: #1e293b;
+  --btn-primary-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
 
-  --status-success: #10b981;
-  --status-warning: #f59e0b;
-  --status-danger: #f43f5e;
+  --status-success: #059669;
+  --status-warning: #d97706;
+  --status-danger: #e11d48;
 
-  --ring-track: #e2e8f0;         /* Clearly visible track circle in light mode */
+  --ring-track: #e2e8f0;
 
   --checkbox-unchecked-border: #cbd5e1;
   --checkbox-unchecked-bg: #ffffff;
@@ -126,9 +126,9 @@ body.is-resizing * {
   --checkbox-today-bg: rgba(79, 70, 229, 0.10);
   --checkbox-today-glow: 0 0 8px rgba(79, 70, 229, 0.25);
 
-  --shadow-dropdown: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 14px -2px rgba(0, 0, 0, 0.04);
-  --sticky-col-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.08);
+  --shadow-dropdown: 0 18px 40px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+  --sticky-col-shadow: 2px 0 10px -2px rgba(15, 23, 42, 0.08);
 
   --bg: var(--bg-canvas);
   --card: var(--bg-surface-elevated);
@@ -689,23 +689,23 @@ body {
     display: none !important;
   }
 
-  /* Studio Mobile Header (Linear / Raycast inspired) */
+  /* Studio Mobile Header (Flagship Native App Feel) */
   .mobile-header {
     position: relative;
     z-index: 30;
     display: flex;
     align-items: center;
-    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
-    background: rgba(9, 9, 11, 0.88);
+    padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+    background: rgba(9, 9, 11, 0.90);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   [data-theme='light'] .mobile-header {
     background: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
   }
 
   .mobile-header-inner {
@@ -713,6 +713,7 @@ body {
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    gap: 10px;
   }
 
   .mobile-header-left {
@@ -722,20 +723,23 @@ body {
     cursor: pointer;
     user-select: none;
     touch-action: manipulation;
+    min-width: 0;
   }
 
   .mobile-header-logo {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: #18181b;
     object-fit: contain;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   }
 
   [data-theme='light'] .mobile-header-logo {
     background: #ffffff;
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   }
 
   .mobile-header-title-wrap {
@@ -745,35 +749,35 @@ body {
   }
 
   .mobile-header-title {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 16.5px;
+    font-weight: 700;
     color: var(--text-primary);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   .mobile-header-brand {
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--text-muted);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--accent-primary);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
 
   .mobile-header-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
   }
 
   .mobile-header-icon-btn {
     display: flex;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.05);
     color: var(--text-secondary);
     cursor: pointer;
     touch-action: manipulation;
@@ -782,57 +786,57 @@ body {
 
   .mobile-header-icon-btn:active,
   .mobile-header-icon-btn.is-active {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.20);
     color: var(--text-primary);
   }
 
   .mobile-header-icon-btn:active {
-    transform: scale(0.95);
+    transform: scale(0.94);
   }
 
   [data-theme='light'] .mobile-header-icon-btn {
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    background: rgba(0, 0, 0, 0.03);
-    color: #475569;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    background: #f8f9fc;
+    color: #334155;
   }
 
   [data-theme='light'] .mobile-header-icon-btn:active,
   [data-theme='light'] .mobile-header-icon-btn.is-active {
-    background: rgba(0, 0, 0, 0.08);
-    border-color: rgba(0, 0, 0, 0.15);
+    background: #eef1f6;
+    border-color: rgba(15, 23, 42, 0.16);
     color: #0f172a;
   }
 
   .mobile-header-add-btn {
     display: flex;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    border-radius: 12px;
     border: none;
     background: var(--btn-primary-bg);
     color: var(--btn-primary-text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--btn-primary-shadow);
     cursor: pointer;
     touch-action: manipulation;
     transition: transform 100ms ease, opacity 120ms ease;
   }
 
   .mobile-header-add-btn:active {
-    transform: scale(0.94);
+    transform: scale(0.93);
     opacity: 0.9;
   }
 
   [data-theme='light'] .mobile-header-add-btn {
-    background: #09090b;
+    background: #0f172a;
     color: #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
   }
 
   [data-theme='light'] .mobile-header-add-btn:active {
-    background: #27272a;
+    background: #1e293b;
   }
 
   .mobile-app-body {
@@ -844,7 +848,7 @@ body {
     width: 100%;
     min-width: 0;
     min-height: 0;
-    padding: 14px 14px 20px;
+    padding: 14px 14px 24px;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -855,25 +859,29 @@ body {
     padding-bottom: 24px;
   }
 
-  /* Studio Docked Bottom Navigation */
+  /* Floating Frosted Capsule Bottom Navigation Dock */
   .mobile-navigation {
     position: relative;
     z-index: 30;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    height: calc(56px + env(safe-area-inset-bottom, 12px));
-    padding-bottom: env(safe-area-inset-bottom, 12px);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(9, 9, 11, 0.92);
+    height: 60px;
+    margin: 0 12px max(10px, env(safe-area-inset-bottom, 10px));
+    padding: 5px 6px;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(14, 14, 17, 0.92);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     flex-shrink: 0;
+    gap: 4px;
   }
 
   [data-theme='light'] .mobile-navigation {
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .mobile-nav-item {
@@ -883,17 +891,23 @@ body {
     justify-content: center;
     gap: 3px;
     border: none;
+    border-radius: 14px;
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: color 150ms ease;
-    padding: 6px 0;
+    transition: color 160ms ease, background-color 160ms ease, transform 120ms ease;
+    padding: 4px 2px;
+  }
+
+  .mobile-nav-item:active {
+    transform: scale(0.95);
   }
 
   .mobile-nav-item.is-active {
-    color: var(--text-primary);
+    color: var(--accent-text);
+    background: var(--accent-surface);
   }
 
   [data-theme='light'] .mobile-nav-item {
@@ -901,7 +915,8 @@ body {
   }
 
   [data-theme='light'] .mobile-nav-item.is-active {
-    color: #0f172a;
+    color: var(--accent-primary);
+    background: var(--accent-surface);
   }
 
   .mobile-nav-icon {
@@ -909,27 +924,32 @@ body {
     align-items: center;
     justify-content: center;
     height: 22px;
-    transition: transform 150ms ease;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .mobile-nav-item.is-active .mobile-nav-icon {
-    transform: translateY(-1px);
+    transform: translateY(-1px) scale(1.06);
   }
 
   .mobile-nav-label {
     font-size: 10px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.01em;
     line-height: 1;
   }
 
   .mobile-nav-item.is-active .mobile-nav-label {
-    font-weight: 600;
-    color: var(--text-primary);
+    font-weight: 700;
+    color: inherit;
   }
 
   [data-theme='light'] .mobile-nav-item.is-active .mobile-nav-label {
-    color: #0f172a;
+    color: var(--accent-primary);
+  }
+
+  .mobile-main .studio-card {
+    border-radius: 18px;
+    padding: 14px;
   }
 
   .mobile-nav-item:focus-visible,

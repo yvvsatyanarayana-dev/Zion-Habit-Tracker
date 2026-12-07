@@ -39,7 +39,7 @@ interface OtaManifest {
 
 let lastStatus: UpdaterStatus = {
   status: 'idle',
-  version: app?.getVersion ? app.getVersion() : '2.0.0',
+  version: app?.getVersion ? app.getVersion() : '2.0.1',
 };
 
 let isSilentBackgroundCheck = false;
@@ -79,7 +79,7 @@ export function getOtaManifest(): OtaManifest | null {
 }
 
 export function getEffectiveAppVersion(): string {
-  const baseVersion = app?.getVersion ? app.getVersion() : '2.0.0';
+  const baseVersion = app?.getVersion ? app.getVersion() : '2.0.1';
   const manifest = getOtaManifest();
   if (manifest && compareSemver(manifest.version, baseVersion) > 0) {
     return manifest.version;
@@ -88,7 +88,7 @@ export function getEffectiveAppVersion(): string {
 }
 
 export function resolveRendererEntryPath(defaultHtmlPath: string): string {
-  const baseVersion = app?.getVersion ? app.getVersion() : '2.0.0';
+  const baseVersion = app?.getVersion ? app.getVersion() : '2.0.1';
   const manifest = getOtaManifest();
   if (manifest && compareSemver(manifest.version, baseVersion) >= 0) {
     return manifest.entryHtml;

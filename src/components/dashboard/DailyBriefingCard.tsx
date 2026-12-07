@@ -103,7 +103,14 @@ export const DailyBriefingCard: React.FC = React.memo(() => {
         {/* Left: Greeting + Live Coaching Insight */}
         <div className="space-y-1.5 flex-1 min-w-0 pr-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">
+            <span
+              style={{
+                backgroundColor: 'var(--accent-surface)',
+                color: 'var(--accent-text)',
+                borderColor: 'var(--accent-border)',
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+            >
               <Sparkles size={11} />
               <span>Daily Briefing</span>
             </span>
